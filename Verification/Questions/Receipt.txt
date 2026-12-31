@@ -1,0 +1,73 @@
+Lean (version 4.33.1, x86_64-w64-windows-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+SourceQuestions.lean 6ee4a6e205515352037128f8c6c684269e8590580114e3f22264f073f2a7d9f3
+Verification/Questions/Check.lean 647ee59755c571398183e07af90eda69aca3aabe23605124949d5d1a36b1ff03
+SourceQuestions.lean compiled
+replaying SourceQuestions
+Kernel replay passed
+SourceQuestions.bau_johnson_noble_q3 (d : ℝ) (hd : 0 < d) :
+  have ι : (Fin 3 → ℚ) → EuclideanSpace ℝ (Fin 3) := fun (u : Fin 3 → ℚ) => WithLp.toLp 2 fun (i : Fin 3) => ↑(u i);
+  have G : SimpleGraph (Fin 3 → ℚ) := SimpleGraph.fromRel fun (u v : Fin 3 → ℚ) => dist (ι u) (ι v) = d;
+  have L : Set ℕ := {n : ℕ | ∃ (v : Fin 3 → ℚ) (w : G.Walk v v), w.IsCycle ∧ Odd w.length ∧ w.length = n};
+  IsLeast L 3 ∨ IsLeast L 5 ∨ L = ∅ ∧ G.Colorable 2
+SourceQuestions.brouwer_joe_noble_c2 (t a s : ℕ) (ht : t % 4 = 2) (ha : t = a ^ 2 * s) (hs : Squarefree s)
+  (hf : ∃ (p : ℕ), Nat.Prime p ∧ Odd p ∧ p ∣ s ∧ p % 3 = 2) :
+  have ι : (Fin 3 → ℚ) → EuclideanSpace ℝ (Fin 3) := fun (u : Fin 3 → ℚ) => WithLp.toLp 2 fun (i : Fin 3) => ↑(u i);
+  have G : SimpleGraph (Fin 3 → ℚ) := SimpleGraph.fromRel fun (u v : Fin 3 → ℚ) => dist (ι u) (ι v) = √↑t;
+  IsLeast {n : ℕ | ∃ (v : Fin 3 → ℚ) (w : G.Walk v v), w.IsCycle ∧ Odd w.length ∧ w.length = n} 5
+SourceQuestions.joe_noble_q2 (t : ℕ) (he : Even t) (hs : Squarefree t)
+  (hf : ∃ (p : ℕ), Nat.Prime p ∧ Odd p ∧ p ∣ t ∧ p % 3 = 2) :
+  have ι : (Fin 3 → ℚ) → EuclideanSpace ℝ (Fin 3) := fun (u : Fin 3 → ℚ) => WithLp.toLp 2 fun (i : Fin 3) => ↑(u i);
+  ∃ (P : Fin 5 → Fin 3 → ℚ), Function.Injective P ∧ ∀ (i : Fin 5), dist (ι (P i)) (ι (P (i + 1))) = √↑t
+SourceQuestions.joe_noble_q3 (t : ℕ) (he : Even t) (hs : Squarefree t)
+  (hf : ∃ (p : ℕ), Nat.Prime p ∧ Odd p ∧ p ∣ t ∧ p % 3 = 2) :
+  have ι : (Fin 3 → ℚ) → EuclideanSpace ℝ (Fin 3) := fun (u : Fin 3 → ℚ) => WithLp.toLp 2 fun (i : Fin 3) => ↑(u i);
+  ∃ (P : Fin 5 → Fin 3 → ℚ),
+    Function.Injective P ∧
+      (∀ (i j : Fin 5), dist (ι (P i)) (ι (P j)) = √↑t ↔ i + 1 = j ∨ j + 1 = i) ∧
+        dist (ι (P 2)) (ι (P 0)) = dist (ι (P 2)) (ι (P 4)) ∧
+          have M : EuclideanSpace ℝ (Fin 3) := midpoint ℝ (ι (P 1)) (ι (P 3));
+          dist M (ι (P 0)) = dist M (ι (P 4))
+SourceQuestions.metric_adj {d : ℝ} (hd : 0 < d) (x y : Fin 3 → ℚ) :
+  have ι : (Fin 3 → ℚ) → EuclideanSpace ℝ (Fin 3) := fun (u : Fin 3 → ℚ) => WithLp.toLp 2 fun (i : Fin 3) => ↑(u i);
+  (SimpleGraph.fromRel fun (u v : Fin 3 → ℚ) => dist (ι u) (ι v) = d).Adj x y ↔ dist (ι x) (ι y) = d
+SourceQuestions.no_edge_of_irrational_sq {d : ℝ} (h : Irrational (d ^ 2)) (x y : Fin 3 → ℚ) :
+  have ι : (Fin 3 → ℚ) → EuclideanSpace ℝ (Fin 3) := fun (u : Fin 3 → ℚ) => WithLp.toLp 2 fun (i : Fin 3) => ↑(u i);
+  dist (ι x) (ι y) ≠ d
+SourceQuestions.reflection_formula (e w : Fin 3 → ℚ) (t : ℚ) (ht : 0 < t) (he : ∑ i : Fin 3, e i * e i = t) :
+  have ι : (Fin 3 → ℚ) → EuclideanSpace ℝ (Fin 3) := fun (u : Fin 3 → ℚ) => WithLp.toLp 2 fun (i : Fin 3) => ↑(u i);
+  let H : AffineSubspace ℝ (EuclideanSpace ℝ (Fin 3)) := AffineSubspace.perpBisector (ι 0) (ι e);
+  (EuclideanGeometry.reflection H) (ι w) = ι (w + ((t - 2 * ∑ i : Fin 3, w i * e i) / t) • e)
+SourceQuestions.reflection_twice_odd (m : ℕ) (hm : Odd m) :
+  have ι : (Fin 3 → ℚ) → EuclideanSpace ℝ (Fin 3) := fun (u : Fin 3 → ℚ) => WithLp.toLp 2 fun (i : Fin 3) => ↑(u i);
+  ∃ (P : Fin 5 → Fin 3 → ℚ),
+    P 0 = 0 ∧
+      Function.Injective P ∧
+        (∀ (i : Fin 5), dist (ι (P i)) (ι (P (i + 1))) = √↑(2 * m)) ∧
+          let H : AffineSubspace ℝ (EuclideanSpace ℝ (Fin 3)) := AffineSubspace.perpBisector (ι (P 0)) (ι (P 4));
+          ∀ (i : Fin 5), (EuclideanGeometry.reflection H) (ι (P i)) = ι (P (4 - i))
+SourceQuestions.example_22 :
+  have N : Fin 5 → Fin 3 → ℤ := ![![0, 0, 0], ![-14, 1, 1], ![-9, 3, 14], ![-4, 16, 16], ![6, 9, 9]];
+  have P : Fin 5 → Fin 3 → ℚ := fun (i : Fin 5) (j : Fin 3) => ↑(N i j) / 3;
+  have ι : (Fin 3 → ℚ) → EuclideanSpace ℝ (Fin 3) := fun (u : Fin 3 → ℚ) => WithLp.toLp 2 fun (i : Fin 3) => ↑(u i);
+  (∀ (i : Fin 5), ∑ j : Fin 3, (N (i + 1) j - N i j) ^ 2 = 198) ∧
+    (∀ (i : Fin 5), ∑ j : Fin 3, (N (i + 2) j - N i j) ^ 2 = ![286, 550, 286, 528, 528] i) ∧
+      (∀ (i : Fin 5), ∑ j : Fin 3, N i j * N 4 j = ![0, -66, 99, 264, 198] i) ∧
+        P 0 = 0 ∧
+          Function.Injective P ∧
+            (∀ (i j : Fin 5), dist (ι (P i)) (ι (P j)) = √↑22 ↔ i + 1 = j ∨ j + 1 = i) ∧
+              let H : AffineSubspace ℝ (EuclideanSpace ℝ (Fin 3)) := AffineSubspace.perpBisector (ι 0) (ι (P 4));
+              ∀ (i : Fin 5), (EuclideanGeometry.reflection H) (ι (P i)) = ι (P (4 - i))
+SourceQuestions.least_denominator_22 :
+  IsLeast
+    {D : ℕ | 0 < D ∧ ∃ (P : Fin 5 → Fin 3 → ℤ), ∀ (i : Fin 5), ∑ j : Fin 3, (P (i + 1) j - P i j) ^ 2 = 22 * ↑D ^ 2} 3
+'SourceQuestions.bau_johnson_noble_q3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SourceQuestions.brouwer_joe_noble_c2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SourceQuestions.joe_noble_q2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SourceQuestions.joe_noble_q3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SourceQuestions.metric_adj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SourceQuestions.no_edge_of_irrational_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SourceQuestions.reflection_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SourceQuestions.reflection_twice_odd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SourceQuestions.example_22' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SourceQuestions.least_denominator_22' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS. Checked type origins and axiom dependencies of 10 theorems.

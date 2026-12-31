@@ -4,13 +4,21 @@
 
 For every positive odd integer $m$, five distinct points of $\mathbb Q^3$ can be placed in a symmetric cycle with all five edge lengths equal to $\sqrt{2m}$. The construction uses two primes in arithmetic progressions and rational conics.
 
-This gives a proof of **Conjecture 2** of [Brouwer, Joe and Noble, *Odd vector cycles in ℤᵐ*, p. 14](https://math.colgate.edu/~integers/a5Proc23/a5Proc23.pdf#page=14). It also answers [Questions 2 and 3 of Joe and Noble](https://arxiv.org/pdf/2303.09513#page=10). We welcome scrutiny of the correspondence with the source questions. We checked the proofs locally with Lean 4 and submitted six statements for a separate kernel check. We make no priority or peer-review claim.
+This gives a proof of **Conjecture 2** of [Brouwer, Joe and Noble, *Odd vector cycles in ℤᵐ*, p. 14](https://math.colgate.edu/~integers/a5Proc23/a5Proc23.pdf#page=14). It also answers [Questions 2 and 3 of Joe and Noble](https://arxiv.org/pdf/2303.09513#page=10). The odd-girth classification answers [Bau, Johnson and Noble, Question 3](https://par.nsf.gov/servlets/purl/10249952#page=11) for every positive real distance. We make no priority or peer-review claim.
+
+## Compare the questions with the proof
+
+The [side-by-side guide](Verification/Questions/README.md) pairs each source page with a Lean theorem and its [full statement](Verification/Questions/Receipt.txt). The statements use rational coordinates, ordinary Euclidean distance and Mathlib's definition of a cycle. The first two results concern the length of the shortest odd cycle. All four answers draw on the same pentagon construction.
+
+* The [answer to Bau, Johnson and Noble](SourceQuestions.lean#L57) is that every positive real distance gives a graph with a triangle, a graph with minimum odd cycle length five, or a graph with no odd cycle. If $d^2$ is irrational there is [no edge at all](SourceQuestions.lean#L26).
+* [Brouwer, Joe and Noble](SourceQuestions.lean#L85) predict a minimum of five throughout their set $T$. Their condition allows $198=3^2\cdot 22$.
+* Joe and Noble ask for [a five-cycle](SourceQuestions.lean#L138) and [one satisfying their symmetry condition](SourceQuestions.lean#L119). In the latter, $P_2$ and the midpoint of $P_1,P_3$ are both equidistant from $P_0,P_4$. They restrict $T$ to squarefree inputs. The construction also gives [a reflection of the whole pentagon](SourceQuestions.lean#L186) in the perpendicular bisector plane, a stronger requirement.
 
 ## Citation and external verification
 
 The [public Lean receipt](https://isitsolved.com/lean/receipts/3cc8358d19e1) reports **ACCEPTED** for the [released commit](https://github.com/JonRad2001/rational-pentagons/tree/8f41c635137b7f8339780b5175a85ea4de44fc74). Its six named theorems cover the symmetric construction, the conjectured odd girth and the classification of induced lengths in both the graph and metric formulations. The journal [preprint](https://isitsolved.com/journal/2612.02140/symmetric-pentagons-and-induced-cycles-in-rational-three) and the [versioned release](https://github.com/JonRad2001/rational-pentagons/releases/tag/proof-20261231-8f41c63513) give citation and reproduction details. The check concerns the Lean statements. Their correspondence with the questions in the literature is open to human review.
 
-The [coplanar case](https://isitsolved.com/journal/2612.02141/odd-coplanar-vector-cycles-in-three-dimensions) imposes an additional plane condition on the steps. The [lattice paper](https://isitsolved.com/journal/2612.02143/five-diagonals-and-the-symmetries-of-lattice-pentagons) tests the five diagonals when all vertices must be integral. The [denominator paper](https://isitsolved.com/journal/2612.02144/the-least-denominator-of-a-rational-mirror-pentagon) bounds the cost of imposing a reflection in rational space. None of these follow-up papers is covered by the six-theorem receipt above.
+The [coplanar case](https://isitsolved.com/journal/2612.02141/odd-coplanar-vector-cycles-in-three-dimensions) imposes an additional plane condition on the steps. The [lattice paper](https://isitsolved.com/journal/2612.02143/five-diagonals-and-the-symmetries-of-lattice-pentagons) tests the five diagonals when all vertices must be integral. The [denominator paper](https://isitsolved.com/journal/2612.02144/the-least-denominator-of-a-rational-mirror-pentagon) bounds the cost of imposing a reflection in rational space. None of these follow-up papers is covered by the original six-theorem receipt.
 
 ## Try the five points
 
@@ -24,7 +32,7 @@ The first edge has squared length $(14^2+1^2+1^2)/9=22$. [Download the interacti
 
 **Why thirds?** [Brouwer, Joe and Noble, Theorem 4](https://math.colgate.edu/~integers/a5Proc23/a5Proc23.pdf#page=8) rule out an integral pentagon at $22$. A step on a half-unit grid would also be integral, since three integer squares summing to $88$ must all be even. [On page 14](https://math.colgate.edu/~integers/a5Proc23/a5Proc23.pdf#page=14) the authors observe that thirds suffice for an unrestricted cycle at all 16 exceptional values. The coordinates above realize the reflection as well.
 
-The [finite checks](Examples/denominators.md) give the least denominators for those 16 values under three conditions. At squared length $190$ the minimum is 3 with no symmetry requirement, 11 under the midpoint condition of Joe and Noble and 85 for a plane of reflection. [All 33 coordinate lists](Examples/denominators.tsv) can be checked with `python3 Examples/denominators.py`. This supplementary calculation is separate from the Lean receipts.
+The [finite checks](Examples/denominators.md) give the least denominators for those 16 values under three conditions. At squared length $190$ the minimum is 3 with no symmetry requirement, 11 under the midpoint condition of Joe and Noble and 85 for a plane of reflection. [All 33 coordinate lists](Examples/denominators.tsv) can be checked with `python3 Examples/denominators.py`. This supplementary calculation is separate from the Lean receipts. For $22$ Lean also verifies [the coordinates and reflection](SourceQuestions.lean#L228) and [the lower bound on the denominator](SourceQuestions.lean#L334).
 
 ## What the proof says
 
@@ -73,11 +81,15 @@ lake exe cache get
 lake build
 lake env python3 Verification/verify.py
 lake env lean Verification/Statements.lean
+lake env python3 Verification/Questions/verify.py
+python3 Examples/denominators.py
 python3 Examples/pentagons.py
 python3 Examples/quartics.py
 ```
 
-On Windows use `python` if that is the Python executable. [The verification script](Verification/verify.py) needs only the Python standard library. It compiles each of the 21 modules again, replays proof terms with `leanchecker` and audits 528 explicitly named declarations, including 460 theorems and lemmas. The allowed axioms are `propext`, `Classical.choice` and `Quot.sound`. The output contains each Lean file's SHA-256 digest. Generated auxiliaries are outside the source census. Kernel replay is local and uses Lean's own checker.
+On Windows use `python` if that is the Python executable. [The verification script](Verification/verify.py) needs only the Python standard library. It compiles each of the original 21 modules again, replays proof terms with `leanchecker` and audits 528 explicitly named declarations, including 460 theorems and lemmas. The allowed axioms are `propext`, `Classical.choice` and `Quot.sound`. The output contains each Lean file's SHA-256 digest. Generated auxiliaries are outside the source census. Kernel replay is local and uses Lean's own checker.
+
+The [supplementary verifier](Verification/Questions/verify.py) separately recompiles and replays the 22nd module. It checks which libraries supply the definitions in each of the ten public theorem statements and audits their axioms.
 
 The preprint can be rebuilt with `python3 Paper/build.py` using pdfLaTeX with the listed packages, ReportLab and pypdf. It includes a worked rational example, a short proof of the conic criterion and a map from the argument to the Lean files.
 

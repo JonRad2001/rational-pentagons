@@ -1,0 +1,8 @@
+Odd cycles in arithmetic distance graphs
+Project initiated and owned by Jonathan Radeck (@JonRad2001), 2026.
+
+Lean development by Claude Opus 5.6 (EinheitsabstandRaum and ShortCycles)
+and GPT-6.3 Astra (rational distances and independent verification).
+These are AI-assisted mathematical research materials.
+The repository is based on Lean 4 and Mathlib. Existing theorems in the
+literature are credited separately in the accompanying material.

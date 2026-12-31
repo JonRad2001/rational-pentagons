@@ -1,6 +1,6 @@
 name = "unit_distance"
 version = "0.1.0"
-defaultTargets = ["EinheitsabstandRaum","ShortCycles","ProjectionConics","SymmetricPentagons","TriangleObstruction","ExceptionalCases","InducedCycles","InducedCyclesApplications","ExceptionalSpectrum","RemainingCases","RationalClassification","RationalFrames","PrimitiveConic","ConicResidues","DiagonalCoefficients","TwoConics","ReflectedNorms","RationalPentagonTheorem","EuclideanSpectrum","FourForms","PrimePatterns","SourceQuestions"]
+defaultTargets = ["EinheitsabstandRaum","ShortCycles","ProjectionConics","SymmetricPentagons","TriangleObstruction","ExceptionalCases","InducedCycles","InducedCyclesApplications","ExceptionalSpectrum","RemainingCases","RationalClassification","RationalFrames","PrimitiveConic","ConicResidues","DiagonalCoefficients","TwoConics","ReflectedNorms","RationalPentagonTheorem","EuclideanSpectrum","FourForms","PrimePatterns","SourceQuestions","Grid358"]
 
 [[require]]
 name = "mathlib"
@@ -72,3 +72,6 @@ name = "PrimePatterns"
 
 [[lean_lib]]
 name = "SourceQuestions"
+
+[[lean_lib]]
+name = "Grid358"

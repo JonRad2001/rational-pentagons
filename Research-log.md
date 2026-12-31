@@ -84,3 +84,12 @@ All times are UTC on 31 December 2026. A check time records local evidence. No c
 * 09:53:25. The final manuscript built twice with identical SHA-256. The updated example page was inspected.
 * 09:55:30. The short statement comparison in Verification/Statements.lean ran successfully, including all six axiom queries.
 * 10:08:18. All 21 reorganized modules passed the full sequence of source compilation, kernel replay and dependency checks. The hashes in Verification/Replay.txt are for the reorganized sources. The two optional modules were checked last, after the complete metric theorem.
+
+## Checking the statements and examples
+
+* 15:25. The [first external Lean receipt](https://isitsolved.com/lean/receipts/3cc8358d19e1) accepted six named statements from the released sources.
+* 21:47. The [integer checks](Examples/denominators.md) matched the separate enumeration of rational grid points for 48 minima. The 33 witnesses cover all 16 values. This calculation is separate from the formal proof.
+* 21:51. Verified the publisher and NSF copies of Bau, Johnson and Noble, p. 23, and the source pages linked in the [comparison guide](Verification/Questions/README.md). The two definitions of T give different domains.
+* 21:55. A second build in the publication checkout completed. A separate set of tests rejected 171 altered tables, including three false claims that the weaker symmetry witness also has the specified reflection and three attempts to replace the least midpoint denominator by the larger mirror denominator.
+* 21:56. A clean compilation of SourceQuestions and kernel replay reproduced the [local log](Verification/Questions/Receipt.txt), including the ten public statement types and axiom checks.
+* 22:00:59. The [second external Lean receipt](https://isitsolved.com/lean/receipts/1ed4a6ede20f) accepted all ten named statements at [3b8799484e](https://github.com/JonRad2001/rational-pentagons/tree/3b8799484ed0f6f03ed3426b405b6e07aefb8698). The checker reported no missing statement, unapproved axiom, native proof or build error.

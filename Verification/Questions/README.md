@@ -2,6 +2,8 @@
 
 [SourceQuestions.lean](../../SourceQuestions.lean) gives each question its own theorem in the namespace `SourceQuestions`. The [local receipt](Receipt.txt) prints the full types, including the vertex and walk types, before the axiom lists.
 
+[External Lean check](https://isitsolved.com/lean/receipts/1ed4a6ede20f) · **ACCEPTED** for all ten statements at [commit 3b8799484e](https://github.com/JonRad2001/rational-pentagons/tree/3b8799484ed0f6f03ed3426b405b6e07aefb8698). The service checked formal derivations. Comparing the meanings of the statements with the papers is a separate task for readers.
+
 ## What to compare
 
 | Published question | Lean statement | Scope |
@@ -42,4 +44,4 @@ Use `python` on Windows if needed. [verify.py](verify.py) uses the Python standa
 
 The checker examines the constants in each elaborated type, including implicit arguments. It allows modules under `Init`, `Lean`, `Std`, `Mathlib` and the rational cast in `Batteries.Classes.RatCast`. Proof bodies reuse the project. Each of the ten named theorems passed the axiom check with only `propext`, `Classical.choice` and `Quot.sound`.
 
-The [local run](Receipt.txt) used Lean 4.33.1 and Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`, with the existing compiled imports corresponding to the [base sources](https://github.com/JonRad2001/rational-pentagons/tree/8f41c635137b7f8339780b5175a85ea4de44fc74). The receipt records SHA-256 hashes of the two Lean inputs. The [original audit](../Replay.txt) covers the earlier 21 modules. The external six-theorem receipt for that revision does not cover this addition.
+The [local run](Receipt.txt) used Lean 4.33.1 and Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`, with the existing compiled imports corresponding to the [base sources](https://github.com/JonRad2001/rational-pentagons/tree/8f41c635137b7f8339780b5175a85ea4de44fc74). The receipt records SHA-256 hashes of the two Lean inputs. The [original audit](../Replay.txt) covers the earlier 21 modules. The [first receipt](https://isitsolved.com/lean/receipts/3cc8358d19e1) covers six theorems from that revision.

@@ -1,0 +1,728 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wie fein muss das Raster sein?</title>
+<meta name="author" content="Jonathan Radeck">
+<style>
+:root {
+  --wall: #e3eaed;
+  --paper: #ffffff;
+  --ink: #152838;
+  --aside: #466072;
+  --line: #cbd6db;
+  --edge: #174862;
+  --plane: #096e67;
+  --pick: #b0144a;
+  --pick-wash: #faedf2;
+  --text: Seravek, "Gill Sans Nova", "Avenir Next", "Segoe UI Variable Text", "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  --math: Cambria, "STIX Two Text", STIXGeneral, "Times New Roman", "Noto Serif", serif;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; color-scheme: light; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 1.0625rem/1.5 var(--text); }
+p { margin: 0 0 .75em; }
+a { color: var(--edge); text-underline-offset: .18em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+button, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--edge); outline-offset: 2px; }
+.m, .num { font-family: var(--math); font-variant-numeric: lining-nums tabular-nums; }
+sub, sup { font-size: .7em; line-height: 0; }
+.nb { white-space: nowrap; }
+.link { min-height: 44px; padding: 0; border: 0; background: none; color: var(--edge); text-decoration: underline; text-underline-offset: .18em; text-decoration-thickness: 1px; }
+.link:hover { text-decoration-thickness: 2px; }
+
+.page { position: relative; max-width: 100rem; margin: 0 auto; padding: 0 16px; }
+.lang { position: absolute; top: 4px; right: 16px; font-size: .9375rem; z-index: 1; }
+h1 { margin: 0 0 .5em; font-size: clamp(1.7rem, 1.3rem + 1.7vw, 2.4rem); line-height: 1.12; font-weight: 600; letter-spacing: -.015em; text-wrap: balance; }
+h2 { margin: 2.4em 0 .5em; font-size: 1.25rem; line-height: 1.25; font-weight: 600; }
+.ask { padding-top: 52px; }
+.ask h2 { margin: 1.2em 0 .4em; font-size: 1.0625rem; }
+
+/* Wert wählen */
+.values { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 6px; }
+.values button, .values select, .views button { min-height: 44px; border: 1px solid var(--aside); border-radius: 4px; background: var(--paper); }
+.values button { min-width: 60px; padding: 0 12px; font-family: var(--math); }
+.values select { padding: 0 8px; }
+[aria-pressed="true"].pill, select.pill { background: var(--edge); border-color: var(--edge); color: #fff; }
+.small { font-size: .9375rem; color: var(--aside); }
+
+/* Drei Fragen */
+.qs { margin: 0 0 12px; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.qs li { border-bottom: 1px solid var(--line); }
+.qs button { display: block; width: 100%; min-height: 46px; padding: 8px 10px; border: 0; background: none; text-align: left; }
+.qs button:hover { background: #eff4f6; }
+.qs button[aria-pressed="true"] { background: var(--pick-wash); color: var(--pick); font-weight: 600; }
+
+/* Drei Figuren */
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 16px; }
+.tabs button { display: grid; grid-template-rows: auto 1fr auto; padding: 6px 2px; border: 0; border-bottom: 3px solid transparent; background: none; text-align: center; font-size: .9375rem; line-height: 1.25; }
+.tabs button[aria-selected="true"] { border-bottom-color: var(--pick); font-weight: 600; }
+.mini { height: 104px; margin: 4px 0; background: var(--wall); }
+.mini svg, .view svg { display: block; width: 100%; height: 100%; pointer-events: none; }
+.show { display: flex; flex-direction: column; }
+.show > .tabs { order: -1; }
+.col { display: none; }
+.col.on { display: flex; flex-direction: column; }
+.col .fine { order: 2; }
+.col h3 { display: none; margin: 16px 0 2px; font-size: 1.25rem; line-height: 1.25; font-weight: 600; }
+.def { margin: 10px 0 8px; }
+.fine { display: grid; grid-template-columns: auto 1fr; align-items: end; gap: 2px 14px; margin: 0 0 12px; }
+.fine b { font: 600 1.0625rem/1.3 var(--text); }
+.fine b .m { font-size: 1.25rem; }
+.fine svg { display: block; width: 100%; height: 16px; }
+.fine span.small { grid-column: 2; font-size: .875rem; line-height: 1.3; }
+.view { position: relative; height: 310px; background: var(--wall); cursor: grab; touch-action: pinch-zoom; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.view:focus-visible { outline-offset: -4px; }
+.view.drag { cursor: grabbing; }
+.view text { font-family: var(--math); fill: var(--ink); stroke: #e9eff1; stroke-width: 4px; stroke-linejoin: round; paint-order: stroke; }
+.ans { display: grid; grid-template-columns: 24px 1fr; gap: 0 8px; padding: 12px 0; }
+.ans svg { width: 22px; height: 22px; margin-top: 1px; }
+.ans p { margin: 0; }
+.ans p + p { margin-top: .35em; }
+.same { grid-column: 2; }
+
+.views { display: flex; gap: 6px; margin: 12px 0 0; }
+.views button { padding: 0 8px; font-size: .9375rem; line-height: 1.15; }
+.caption { margin: 8px 0 0; }
+
+/* Zahlen */
+.nums { container-type: inline-size; padding: 10px 0 8px; border-top: 2px solid var(--pick); }
+.ncols[hidden], .nums { display: none; }
+.nums.on { display: block; }
+.nums h4 { margin: 14px 0 4px; font-size: .9375rem; font-weight: 600; }
+.nums h4:first-child { margin-top: 0; }
+.nums table { width: 100%; border-collapse: collapse; font-family: var(--math); font-variant-numeric: lining-nums tabular-nums; }
+.nums table.fit { font-size: min(1em, 6.4cqi); }
+@container (max-width: 430px) {
+  .nums table.sums { font-size: min(1em, 6cqi); }
+  .sums, .sums tbody, .sums tfoot { display: block; }
+  .sums tr { display: grid; grid-template-columns: auto 1fr; padding: 3px 0; }
+  .sums tfoot tr { border-top: 1px solid var(--aside); }
+  .nums .sums tfoot tr > * { border: 0; }
+  .sums tbody td:nth-child(2) { grid-area: 2 / 1 / 3 / 3; padding: 0; color: var(--aside); }
+  .sums tbody td:nth-child(3) { grid-area: 1 / 2; }
+}
+.nums th, .nums td { padding: 2px 0 2px .45em; text-align: right; font-weight: 400; white-space: nowrap; }
+.nums th:first-child { padding-left: 0; text-align: left; }
+.nums thead th { color: var(--aside); }
+.nums tfoot > tr > * { padding-top: 5px; border-top: 1px solid var(--aside); font-weight: 700; }
+.nums tfoot th { font-weight: 400; }
+.nums td.eq { color: var(--plane); font-weight: 700; }
+.nums td.ne { color: var(--pick); font-weight: 700; }
+.nums p { margin: 6px 0 0; font-size: min(.9375rem, 7cqi); }
+
+/* Hintergrund */
+.more { max-width: 44rem; margin: 0 auto; padding: 0 0 56px; }
+.more ul { margin: 0; padding: 0; list-style: none; }
+.more li { margin: 0 0 .75em; }
+.all { width: 100%; border-collapse: collapse; }
+.all th, .all td { padding: 0 6px; border-bottom: 1px solid var(--line); text-align: right; font-weight: 400; height: 44px; }
+.all thead th { height: auto; padding-bottom: 6px; vertical-align: bottom; line-height: 1.25; color: var(--aside); }
+.all th:first-child { text-align: left; padding-left: 0; }
+.all td { font-family: var(--math); font-variant-numeric: lining-nums tabular-nums; }
+.all .link { min-width: 60px; text-align: left; font-family: var(--math); }
+.all tr.special td, .all tr.special .link { font-weight: 700; }
+.all tr.special > * { background: var(--pick-wash); }
+.all tr.special th:first-child, .all th:first-child { padding-left: 8px; }
+.fail { color: var(--pick); font-weight: 600; }
+
+@media (min-width: 700px) {
+  .page { padding: 0 24px; }
+  .lang { right: 24px; }
+  .tabs { display: none; }
+  .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 8px; }
+  .show { display: block; }
+  .views button { padding: 0 14px; font-size: 1.0625rem; }
+  .col, .col.on { display: contents; }
+  .col h3 { display: block; }
+  .def { margin-top: 0; }
+  .ncols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 16px; }
+  .nums, .nums.on { display: block; margin-right: 20px; }
+  .col > * { grid-column: var(--c); min-width: 0; }
+  .col > .head { grid-row: 1; padding-right: 20px; }
+  .col > .fine { grid-row: 2; padding-right: 20px; align-self: end; }
+  .col > .view { grid-row: 3; height: clamp(290px, min(42vh, 34vw), 520px); }
+  .col > .ans { grid-row: 4; padding-right: 20px; align-content: start; }
+  .caption { min-height: 1.5em; }
+}
+@media (min-width: 700px) and (max-width: 1149px) {
+  .ask { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; }
+  .ask h1 { grid-column: 1 / 3; }
+  .ask .two h2 { margin-top: 0; }
+  .fine span.small { grid-column: 1 / 3; text-align: right; }
+}
+@media (min-width: 1150px) {
+  .page { display: grid; grid-template-columns: 19rem minmax(0, 1fr); gap: 0 40px; padding: 0 32px; }
+  .lang { right: 32px; }
+  .ask { grid-row: 1 / 3; align-self: start; padding-top: 32px; }
+  .more { grid-column: 2; margin: 0; padding: 0 0 56px; }
+  .show { padding-top: 32px; }
+  .views { margin-right: 90px; margin-top: 0; }
+}
+@media (min-width: 1150px) and (min-height: 860px) { .ask { position: sticky; top: 0; } }
+</style>
+</head>
+<body>
+<main class="page">
+  <button class="link lang" id="lang" type="button" lang="en">English</button>
+  <section class="ask">
+    <h1 data-t="title">Wie fein muss das Raster sein?</h1>
+    <div class="one">
+      <p data-t="intro">Fünf Punkte im Raum bilden eine Runde aus gleich langen Kanten. Alle Koordinaten sind Brüche mit einem gemeinsamen Nenner. Wie klein kann dieser Nenner sein? Das hängt davon ab, wie viel Symmetrie man verlangt.</p>
+      <noscript><p>Die Zeichnungen und die Nachrechnung brauchen JavaScript. Die Seite lädt nichts aus dem Netz. / The drawings and the calculation need JavaScript. The page loads nothing from the network.</p></noscript>
+      <h2 id="h-t" data-t="value">Quadrat der Kantenlänge</h2>
+      <div class="values" role="group" aria-labelledby="h-t"><button class="pill" type="button" data-value="190">190</button><button class="pill" type="button" data-value="358">358</button><button class="pill" type="button" data-value="1978">1978</button><select id="value"></select></div>
+      <p class="small" data-t="special">Bei 190, 358 und 1978 führen die beiden Symmetriebegriffe zu verschiedenen Nennern.</p>
+    </div>
+    <div class="two">
+      <h2 data-t="ask">Drei Fragen an jede Figur</h2>
+      <ul class="qs" id="qs"></ul>
+      <p id="explain" aria-live="polite"></p>
+    </div>
+  </section>
+  <section class="show">
+    <div class="views" id="views"></div>
+    <p class="caption small" id="caption" aria-live="polite"></p>
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <div class="cols" id="cols"></div>
+    <div id="toggle"></div>
+    <div class="ncols" id="ncols"></div>
+    <p id="kinds"></p>
+  </section>
+<div class="more">
+  <h2 data-t="h-diff">Symmetrisch heißt nicht immer gespiegelt</h2>
+  <p id="diff1"></p>
+  <p id="diff2"></p>
+  <p id="diff3"></p>
+  <button class="link" id="counter" type="button" data-t="counter">Gegenbeispiel ansehen</button>
+
+  <h2 data-t="h-bound">Was die Beispiele zeigen und was nicht</h2>
+  <p data-t="bound">Jedes Beispiel zeigt, dass sein Nenner ausreicht. Der kleinste Nenner ist also höchstens so groß. Dass kein kleinerer Nenner möglich ist, kann ein Beispiel allein nicht zeigen. Dafür sind Rechnungen nötig, die alle kleineren Nenner ausschließen. Sie stehen in der <a href="https://github.com/JonRad2001/rational-pentagons/blob/43c9116ac3a2435ee566a9d525a3f97218c8c377/Examples/denominators.md">Erläuterung zur Tabelle</a>. Diese Seite wiederholt sie nicht.</p>
+
+  <h2 data-t="h-all">Kleinste Nenner für alle 16 Werte</h2>
+  <p data-t="all1">Die Zahlen stammen aus der Quelle. Ein Tipp auf einen Wert zeigt seine Figuren.</p>
+  <table class="all" id="all"></table>
+
+  <h2 data-t="h-how">Wie hier gerechnet wird</h2>
+  <p data-t="how1">Beim Öffnen prüft die Seite alle Zeilen der Quelltabelle auf diesem Gerät, mit ganzen Zahlen und ohne zu runden. Sie prüft die fünf Kanten, die übrigen fünf Verbindungen, die Verschiedenheit der Punkte, den gekürzten Nenner und die jeweils verlangte Symmetrie. Gerundet sind nur die Zeichnungen und Werte nach dem Wort „rund“.</p>
+  <p data-t="how2">Die Symmetrie hängt davon ab, welche Ecke die Nummer 0 trägt. Darum prüft die Seite alle fünf Möglichkeiten, bevor sie eine Symmetrie verneint. Rückwärts zu nummerieren ändert nichts, denn dabei tauschen nur die beiden Enden der Kante und ihre Nachbarn die Plätze.</p>
+  <p id="passed"></p>
+
+  <h2 data-t="h-src">Quellen und Urheber</h2>
+  <ul>
+    <li data-t="src1">Die Daten stammen aus <a href="https://github.com/JonRad2001/rational-pentagons/blob/43c9116ac3a2435ee566a9d525a3f97218c8c377/Examples/denominators.tsv">denominators.tsv</a> und sind unverändert in diese Datei übernommen. Die Begründung der kleinsten Nenner steht in <a href="https://github.com/JonRad2001/rational-pentagons/blob/43c9116ac3a2435ee566a9d525a3f97218c8c377/Examples/denominators.md">denominators.md</a>. Diese endlichen Rechnungen sind von den Lean-Beweisen getrennt.</li>
+    <li data-t="src2">Die Symmetriebedingung mit <span class="m"><i>P</i><sub>2</sub></span> und <span class="m"><i>M</i></span> stammt von <a href="https://arxiv.org/pdf/2303.09513#page=10">Joe und Noble, Seite 10</a>. Die 16 Werte und der Nenner 3 ohne Symmetrie gehen auf <a href="https://math.colgate.edu/~integers/a5Proc23/a5Proc23.pdf#page=14">Brouwer, Joe und Noble</a> zurück.</li>
+    <li data-t="src3">Projekt von Jonathan Radeck mit KI-Mitarbeit von Claude Opus 5.6 und GPT-6.3 Astra. Die Seite veranschaulicht vorhandene Ergebnisse. Eine externe Begutachtung wird nicht beansprucht.</li>
+  </ul>
+</div>
+</main>
+
+<script type="text/tab-separated-values" id="data">t	minima	D	P0	P1	P2	P3	P4
+22	free,JN,mirror	3	(0,0,0)	(-14,1,1)	(-9,3,14)	(-4,16,16)	(6,9,9)
+58	free	3	(0,0,0)	(20,-1,11)	(3,-9,-2)	(-8,11,-1)	(1,11,20)
+58	JN,mirror	17	(0,0,0)	(0,81,-101)	(-29,120,19)	(0,180,130)	(0,51,119)
+70	free	3	(0,0,0)	(15,18,-9)	(4,-4,-14)	(-6,-3,9)	(9,15,18)
+70	JN,mirror	15	(0,0,0)	(-109,5,62)	(1,60,37)	(-70,70,140)	(45,75,90)
+82	free	3	(0,0,0)	(4,-19,-19)	(-9,-6,1)	(11,11,-6)	(4,19,19)
+82	JN,mirror	5	(0,0,0)	(-41,12,-15)	(-41,-11,24)	(-41,20,57)	(0,5,45)
+142	free	3	(0,0,0)	(-25,-13,-22)	(6,-24,-8)	(-1,11,-6)	(13,22,25)
+142	JN,mirror	15	(0,0,0)	(-23,86,-155)	(12,199,-21)	(122,260,106)	(75,90,135)
+190	free	3	(0,0,0)	(-30,9,27)	(-21,-18,-3)	(14,4,-4)	(9,27,30)
+190	JN	11	(0,0,0)	(83,-126,-15)	(56,-7,75)	(149,72,165)	(7,21,150)
+190	mirror	85	(0,0,0)	(-1110,375,5)	(-93,956,-25)	(-858,1131,845)	(255,765,850)
+298	free	3	(0,0,0)	(-37,-17,-32)	(8,7,-23)	(-20,0,20)	(17,32,37)
+298	JN,mirror	21	(0,0,0)	(-317,148,-95)	(-337,45,252)	(-230,380,340)	(63,168,315)
+330	free	3	(0,0,0)	(-35,31,28)	(0,23,-13)	(8,-18,22)	(28,31,35)
+330	JN,mirror	45	(0,0,0)	(471,300,-597)	(731,295,178)	(815,730,865)	(180,225,765)
+358	free,JN	3	(0,0,0)	(37,-43,2)	(15,4,25)	(62,-18,48)	(19,19,50)
+358	mirror	33	(0,0,0)	(209,209,-550)	(199,378,51)	(704,704,220)	(297,297,462)
+382	free	3	(0,0,0)	(-38,25,-37)	(15,0,-35)	(-6,-9,19)	(25,37,38)
+382	JN,mirror	23	(0,0,0)	(341,159,-246)	(119,214,141)	(446,404,384)	(69,161,414)
+478	free	3	(0,0,0)	(-46,-31,-35)	(4,10,-24)	(-10,-15,35)	(31,35,46)
+478	JN,mirror	21	(0,0,0)	(365,278,17)	(114,-33,243)	(376,344,248)	(21,126,441)
+658	free	3	(0,0,0)	(45,-51,36)	(37,-28,-37)	(-15,9,6)	(36,45,51)
+658	JN,mirror	21	(0,0,0)	(217,308,-385)	(294,343,147)	(257,668,575)	(21,189,504)
+742	free	3	(0,0,0)	(-53,-37,50)	(9,-32,-3)	(-38,23,35)	(37,50,53)
+742	JN,mirror	75	(0,0,0)	(1562,-625,-1159)	(1767,-503,870)	(2420,662,2416)	(450,675,1875)
+862	free	3	(0,0,0)	(-58,37,55)	(-4,46,-14)	(3,-24,39)	(37,55,58)
+862	JN,mirror	15	(0,0,0)	(-26,275,-343)	(-285,445,-30)	(40,671,163)	(45,270,345)
+1222	free	3	(0,0,0)	(38,73,65)	(-39,60,-5)	(31,-17,8)	(38,65,73)
+1222	JN,mirror	15	(0,0,0)	(451,-155,-218)	(368,51,257)	(535,461,538)	(45,330,405)
+1978	free	3	(0,0,0)	(80,59,89)	(17,-34,17)	(22,87,-39)	(59,80,89)
+1978	JN	15	(0,0,0)	(659,-88,-55)	(135,105,310)	(487,-140,821)	(60,315,585)
+1978	mirror	105	(0,0,0)	(2428,-179,-3985)	(2915,2280,-45)	(5458,5275,2479)	(1575,2835,3360)
+</script>
+<script>
+"use strict";
+(function () {
+  const $ = id => document.getElementById(id);
+  const KINDS = ["free", "JN", "mirror"], SPECIAL = [190n, 358n, 1978n];
+
+  /* ---------- Exakte Daten und Prüfungen, nur BigInt ---------- */
+
+  const sub = (a, b) => a.map((x, i) => x - b[i]);
+  const add = (a, b) => a.map((x, i) => x + b[i]);
+  const twice = a => a.map(x => 2n * x);
+  const dotB = (a, b) => a.reduce((s, x, i) => s + x * b[i], 0n);
+  const norm = a => dotB(a, a);
+  const same = (a, b) => a.every((x, i) => x === b[i]);
+  const gcd = (a, b) => { a = a < 0n ? -a : a; b = b < 0n ? -b : b; while (b) [a, b] = [b, a % b]; return a; };
+  const EDGES = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 0]], CHORDS = [[0, 2], [1, 3], [2, 4], [3, 0], [4, 1]];
+  const relabel = (P, s) => P.map((_, i) => P[(i + s) % 5]);
+
+  // Joe und Noble: P2 und M sind von P0 und P4 gleich weit entfernt. M mit doppelten Koordinaten.
+  function distances(P) {
+    const M2 = add(P[1], P[3]);
+    return { P2: [norm(sub(P[2], P[0])), norm(sub(P[2], P[4]))], M2: [norm(sub(M2, twice(P[0]))), norm(sub(M2, twice(P[4])))] };
+  }
+  const isJN = P => { const d = distances(P); return d.P2[0] === d.P2[1] && d.M2[0] === d.M2[1]; };
+
+  // Spiegelbild von X an der Mittelebene von P0P4: X - (s/n)(P4 - P0) mit s = (2X - P0 - P4)·(P4 - P0). Zähler über dem Nenner n.
+  function mirrored(P, X) {
+    const e = sub(P[4], P[0]), n = norm(e), s = dotB(sub(sub(twice(X), P[0]), P[4]), e);
+    return { s, n, top: X.map((x, i) => n * x - s * e[i]) };
+  }
+  const lands = (P, i, j) => { const r = mirrored(P, P[i]); return r.top.every((x, k) => x === r.n * P[j][k]); };
+  const isMirror = P => [0, 1, 2, 3, 4].every(i => lands(P, i, 4 - i));
+
+  // Halbdrehung um die Gerade durch die Mitte von P0P4 und P2. Mit Y = 2X - P0 - P4 und a = 2P2 - P0 - P4 wird Y zu 2(Y·a/a·a)a - Y.
+  function isHalfTurn(P) {
+    const shift = X => sub(sub(twice(X), P[0]), P[4]), a = shift(P[2]), aa = norm(a);
+    return aa !== 0n && [0, 1, 2, 3, 4].every(i => { const Y = shift(P[i]), Z = shift(P[4 - i]), k = 2n * dotB(Y, a); return a.every((x, j) => k * x - aa * Y[j] === aa * Z[j]); });
+  }
+
+  function verify(r) {
+    const { P, D, n, kinds } = r;
+    const sums = EDGES.map(([a, b]) => norm(sub(P[b], P[a]))), others = CHORDS.map(([a, b]) => norm(sub(P[b], P[a])));
+    let distinct = P.length === 5; for (let a = 0; a < 5; a++) for (let b = a + 1; b < 5; b++) if (same(P[a], P[b])) distinct = false;
+    const jn = [0, 1, 2, 3, 4].map(s => isJN(relabel(P, s))), mirror = [0, 1, 2, 3, 4].map(s => isMirror(relabel(P, s)));
+    const edges = sums.every(x => x === n), chordless = others.every(x => x !== n && x > 0n);
+    const reduced = P.flat().reduce(gcd, D) === 1n && P[0].every(x => x === 0n);
+    const claim = kinds.every(k => KINDS.includes(k)) && (!kinds.includes("JN") || jn[0]) && (!kinds.includes("mirror") || mirror[0]);
+    return { sums, others, edges, jn, mirror, half: isHalfTurn(P), ok: distinct && edges && chordless && reduced && claim };
+  }
+
+  const rows = $("data").textContent.trim().split("\n").slice(1).map(line => {
+    const c = line.trim().split("\t"), t = BigInt(c[0]), D = BigInt(c[2]);
+    const r = { t, D, n: t * D * D, kinds: c[1].split(","), P: c.slice(3).map(v => v.slice(1, -1).split(",").map(BigInt)) };
+    r.res = verify(r);
+    return r;
+  });
+  const values = [...new Set(rows.map(r => r.t))].map(t => {
+    const mine = rows.filter(r => r.t === t), figs = KINDS.map(k => mine.find(r => r.kinds.includes(k)));
+    // Zwei Figuren sind sicher nicht deckungsgleich, wenn die Quadrate ihrer fünf Diagonalen verschieden sind.
+    const key = r => r.res.others.map(x => { const q = r.D * r.D, g = gcd(x, q); return x / g + "/" + q / g; }).sort().join();
+    return { t, figs, count: mine.length, noncongruent: new Set(mine.map(key)).size === mine.length };
+  });
+
+  /* ---------- Texte ---------- */
+
+  const P = (i, s = "") => `<span class="m nb"><i>P</i><sub>${i}</sub>${s}</span>`;
+  const PP = (a, b) => `<span class="m nb"><i>P</i><sub>${a}</sub><i>P</i><sub>${b}</sub></span>`;
+  const M = `<span class="m"><i>M</i></span>`;
+  const n = s => `<span class="m nb">${s}</span>`;
+  const int = x => (x < 0n ? "−" : "") + String(x < 0n ? -x : x).replace(/\B(?=(\d{3})+$)/g, "\u202f");
+  const frac = (a, b) => { const g = gcd(a, b); a /= g; b /= g; return b === 1n ? int(a) : int(a) + "/" + int(b); };
+  const root = t => n("√" + t);
+
+  const EN = {
+    title: "How fine must the grid be?",
+    intro: "Five points in space form a closed loop of equally long edges. All coordinates are fractions with a common denominator. How small can that denominator be? It depends on how much symmetry you ask for.",
+    value: "Squared edge length",
+    special: "At 190, 358 and 1978 the two notions of symmetry lead to different denominators.",
+    ask: "Three questions for each figure",
+    "h-diff": "Symmetric does not always mean mirrored",
+    counter: "See the counterexample",
+    "h-bound": "What the examples show and what they do not",
+    bound: "Each example shows that its denominator is enough. The least denominator is therefore at most that large. An example alone cannot show that no smaller denominator is possible. That takes calculations that rule out every smaller denominator. They are given in the <a href=\"https://github.com/JonRad2001/rational-pentagons/blob/43c9116ac3a2435ee566a9d525a3f97218c8c377/Examples/denominators.md\">notes on the table</a>. This page does not repeat them.",
+    "h-all": "Least denominators for all 16 values",
+    all1: "The numbers come from the source. Choose a value to see its figures.",
+    "h-how": "How the numbers are checked",
+    how1: "On opening, the page checks every row of the source table on this device with whole numbers and no rounding. It checks the five edges, the other five connections, that the points are distinct, that the denominator is reduced and that the required symmetry holds. Only the drawings and values introduced by “about” are rounded.",
+    how2: "Symmetry depends on which corner carries the number 0. The page therefore tries all five choices before it denies a symmetry. Numbering backwards changes nothing, because it only swaps the two ends of the edge and their neighbours.",
+    "h-src": "Sources and credits",
+    src1: "The data come from <a href=\"https://github.com/JonRad2001/rational-pentagons/blob/43c9116ac3a2435ee566a9d525a3f97218c8c377/Examples/denominators.tsv\">denominators.tsv</a> and are copied into this file unchanged. The argument for the least denominators is in <a href=\"https://github.com/JonRad2001/rational-pentagons/blob/43c9116ac3a2435ee566a9d525a3f97218c8c377/Examples/denominators.md\">denominators.md</a>. These finite computations are separate from the Lean proofs.",
+    src2: "The symmetry condition with <span class=\"m\"><i>P</i><sub>2</sub></span> and <span class=\"m\"><i>M</i></span> is due to <a href=\"https://arxiv.org/pdf/2303.09513#page=10\">Joe and Noble, page 10</a>. The 16 values and the denominator 3 without symmetry go back to <a href=\"https://math.colgate.edu/~integers/a5Proc23/a5Proc23.pdf#page=14\">Brouwer, Joe and Noble</a>.",
+    src3: "A project by Jonathan Radeck with AI assistance from Claude Opus 5.6 and GPT-6.3 Astra. The page illustrates existing results. No external peer review is claimed."
+  };
+  const statics = [...document.querySelectorAll("[data-t]")];
+  const DE = Object.fromEntries(statics.map(el => [el.dataset.t, el.innerHTML]));
+
+  const L = {
+    de: {
+      other: "English", otherLang: "en", others: "weitere", dec: x => x.toFixed(2).replace(".", ","),
+      names: ["Frei", "Joe und Noble", "Spiegelung"],
+      defs: ["Verlangt sind nur fünf gleich lange Kanten.", `${P(2)} und ${M} sollen auf der grünen Ebene liegen.`, "Das ganze Spiegelbild soll auf die Figur fallen."],
+      den: "Nenner", ruler: d => `Eine Einheit in ${d} Teilen`,
+      qs: ["Sind alle fünf Kanten gleich lang?", `Liegen ${P(2)} und ${M} auf der Ebene?`, "Fällt das Spiegelbild auf die Figur?"],
+      explain: [
+        "Im Bild wirken die Kanten verschieden lang, weil sie schräg im Raum stehen. Alle drei Figuren sind im selben Maßstab gezeichnet.",
+        `Die grüne Ebene geht durch die Mitte der Kante ${PP(0, 4)} und steht senkrecht auf ihr. ${M} ist die Mitte zwischen ${P(1)} und ${P(3)}. Für Joe und Noble ist ein Fünfeck symmetrisch, wenn ${P(2)} und ${M} auf dieser Ebene liegen.`,
+        `Das grüne Band ist das Spiegelbild der Figur an der Ebene. ${P(1, "′")} ist das Spiegelbild von ${P(1)}. Bei einer echten Spiegelung fällt ${P(1, "′")} genau auf ${P(3)}, und ${P(2)} bleibt liegen.`],
+      views: ["Schräg", "Ebene als Linie", "Blick auf die Ebene"],
+      captions: ["Ziehen dreht alle drei Figuren gemeinsam. Die Ebene liegt in jedem Bild an derselben Stelle.",
+        "Die Ebene erscheint jetzt als senkrechte Linie. Was auf der Ebene liegt, liegt im Bild auf dieser Linie.",
+        `${P(0)} und ${P(4)} liegen jetzt genau hintereinander. Bei einer Spiegelung gilt das auch für ${P(1)} und ${P(3)}.`],
+      free: "Ziehen dreht alle drei Figuren gemeinsam. „Schräg“ stellt die erste Ansicht wieder her.",
+      show: "Zahlen zeigen", hide: "Zahlen ausblenden",
+      viewLabel: (k, d) => `Räumliche Zeichnung, ${k}, Nenner ${d}. Pfeiltasten drehen alle drei Figuren, die Taste Pos 1 stellt die schräge Ansicht wieder her.`,
+      sameAs: k => `Es ist dieselbe Figur wie bei „${k}“.`,
+      a1: [t => `Ja. Jede Kante ist genau ${root(t)} lang.`, () => "Nein. Diese Zeile besteht die Prüfung nicht."],
+      a2yes: "Ja, beide liegen genau darauf.",
+      a2no: (x, y) => `Nein. ${P(2)} liegt rund ${n(x)} neben der Ebene und ${M} rund ${n(y)}.`,
+      a2none: "Auch keine andere Nummerierung der Ecken erfüllt die Bedingung.", a2some: "In einer anderen Nummerierung der Ecken ist die Bedingung erfüllt.",
+      a3yes: `Ja. ${P(1, "′")} fällt genau auf ${P(3)}.`,
+      a3no: x => `Nein. ${P(1, "′")} und ${P(3)} liegen rund ${n(x)} auseinander.`,
+      a3none: "Auch mit keiner anderen Nummerierung der Ecken entsteht eine Spiegelung.", a3some: "In einer anderen Nummerierung der Ecken entsteht eine Spiegelung.",
+      halfView: "Aus dieser Richtung sieht auch das Fünfeck zu Joe und Noble gespiegelt aus. Das liegt an seiner Halbdrehung. Die beiden anderen Ansichten zeigen den Unterschied.",
+      bandOff: "Das grüne Band ist hier ausgeblendet, denn es läge genau hinter der Figur.",
+      half: `Es hat stattdessen eine Halbdrehung um die Gerade durch ${P(2)} und ${M}.`,
+      kinds: (v, c) => c === 1 ? `Bei ${root(v.t)} genügt ein einziges Fünfeck für alle drei Forderungen.` : `Hier stehen ${c === 2 ? "zwei" : "drei"} verschiedene Fünfecke zur Kantenlänge ${root(v.t)}.${v.noncongruent ? " Sie sind nicht deckungsgleich, denn die Längen ihrer übrigen fünf Verbindungen stimmen nicht überein." : ""}`,
+      points: d => `Ecken, alle Koordinaten mal ${n(d)}`,
+      n1: "Quadrate der Kanten", n1should: "Soll",
+      n1note: (r) => `Geteilt durch ${n(int(r.D) + "²")} ergibt das ${n(r.t)}, das Quadrat der wirklichen Kantenlänge.`,
+      n2: "Quadrate der Abstände", to: "zu",
+      n2note: `Auf der Ebene liegen genau die Punkte, die von ${P(0)} und ${P(4)} gleich weit entfernt sind. ${n("2<i>M</i> = <i>P</i><sub>1</sub> + <i>P</i><sub>3</sub>")} vermeidet halbe Zahlen. Verglichen wird deshalb mit ${n("2<i>P</i><sub>0</sub>")} und ${n("2<i>P</i><sub>4</sub>")}.`,
+      n3: "Spiegelbild und Ecke",
+      n3note: (s, m) => `Gerechnet mit ${n(`<i>P</i><sub>1</sub>′ = <i>P</i><sub>1</sub> − (<i>s</i>/<i>n</i>) <i>P</i><sub>4</sub>`)}. Dabei ist ${n(`<i>s</i> = (2<i>P</i><sub>1</sub> − <i>P</i><sub>4</sub>) · <i>P</i><sub>4</sub> = ${s}`)} und ${n(`<i>n</i> = ${m}`)}.`,
+      n3p2: ok => ok ? `${P(2, "′")} ist gleich ${P(2)}.` : `${P(2, "′")} ist nicht gleich ${P(2)}.`,
+      diff1: `Joe und Noble legen nur ${P(2)} und die Mitte ${M} fest. Die Strecke ${PP(1, 3)} darf schief durch die Ebene gehen, solange ihre Mitte ${M} auf der Ebene liegt. Bei einer Spiegelung muss diese Strecke senkrecht auf der Ebene stehen. Jede solche Spiegelung erfüllt also auch die Bedingung von Joe und Noble. Umgekehrt stimmt das nicht.`,
+      diff2: `Das Fünfeck zu ${root(190)} mit Nenner ${n(11)} ist ein Gegenbeispiel. ${P(2)} und ${M} liegen genau auf der Ebene, aber ${P(1, "′")} und ${P(3)} sind verschiedene Punkte. Keine der fünf Nummerierungen ergibt eine Spiegelung. Bei den Beispielen zu ${root(358)} mit Nenner ${n(3)} und zu ${root(1978)} mit Nenner ${n(15)} ist es ebenso.`,
+      diff3: `Alle drei Gegenbeispiele haben statt der Spiegelung eine Halbdrehung. Dreht man sie um 180 Grad um die Gerade durch ${P(2)} und ${M}, tauschen ${P(0)} und ${P(4)} sowie ${P(1)} und ${P(3)} die Plätze. Auch das prüft die Seite exakt.`,
+      head: ["Quadrat der Kantenlänge", "Frei", "Joe und Noble", "Spiegelung"],
+      passed: (a, b, c) => `<strong>${a} von ${b} Zeilen bestehen alle Prüfungen.</strong> Sie decken alle ${c} Einträge der Übersicht ab.`
+    },
+    en: {
+      other: "Deutsch", otherLang: "de", others: "more", dec: x => x.toFixed(2),
+      names: ["Free", "Joe and Noble", "Mirror"],
+      defs: ["Only five equal edges are required.", `${P(2)} and ${M} must lie in the green plane.`, "The whole mirror image must land on the figure."],
+      den: "Denominator", ruler: d => `One unit in ${d} parts`,
+      qs: ["Are all five edges equally long?", `Do ${P(2)} and ${M} lie in the plane?`, "Does the mirror image land on the figure?"],
+      explain: [
+        "In the picture the edges look unequal because they are tilted in space. All three figures are drawn to the same scale.",
+        `The green plane passes through the midpoint of the edge ${PP(0, 4)} and is perpendicular to it. ${M} is the midpoint of ${P(1)} and ${P(3)}. Joe and Noble call a pentagon symmetric if ${P(2)} and ${M} lie in this plane.`,
+        `The green band is the mirror image of the figure in the plane. ${P(1, "′")} is the mirror image of ${P(1)}. In a true reflection ${P(1, "′")} lands exactly on ${P(3)}, and ${P(2)} stays in place.`],
+      views: ["Oblique", "Plane as a line", "Facing the plane"],
+      captions: ["Drag to rotate all three figures together. The plane sits at the same place in each picture.",
+        "The plane now appears as a vertical line. Whatever lies in the plane lies on this line in the picture.",
+        `${P(0)} and ${P(4)} are now exactly one behind the other. In a reflection the same is true of ${P(1)} and ${P(3)}.`],
+      free: "Drag to rotate all three figures together. “Oblique” restores the first view.",
+      show: "Show numbers", hide: "Hide numbers",
+      viewLabel: (k, d) => `Spatial drawing, ${k}, denominator ${d}. Arrow keys rotate all three figures, the Home key restores the oblique view.`,
+      sameAs: k => `This is the same figure as under “${k}”.`,
+      a1: [t => `Yes. Every edge is exactly ${root(t)} long.`, () => "No. This row fails the check."],
+      a2yes: "Yes, both lie exactly in it.",
+      a2no: (x, y) => `No. ${P(2)} is about ${n(x)} away from the plane and ${M} about ${n(y)}.`,
+      a2none: "No other numbering of the corners satisfies the condition either.", a2some: "The condition holds for another numbering of the corners.",
+      a3yes: `Yes. ${P(1, "′")} lands exactly on ${P(3)}.`,
+      a3no: x => `No. ${P(1, "′")} and ${P(3)} are about ${n(x)} apart.`,
+      a3none: "No other numbering of the corners gives a reflection either.", a3some: "Another numbering of the corners gives a reflection.",
+      halfView: "From this direction the Joe and Noble pentagon also looks mirrored. This comes from its half-turn. The other two views show the difference.",
+      bandOff: "The green band is hidden here, because it would lie exactly behind the figure.",
+      half: `Instead it has a half-turn about the line through ${P(2)} and ${M}.`,
+      kinds: (v, c) => c === 1 ? `At ${root(v.t)} a single pentagon meets all three requirements.` : `These are ${c === 2 ? "two" : "three"} different pentagons with edge length ${root(v.t)}.${v.noncongruent ? " They are not congruent, because the lengths of their other five connections do not match." : ""}`,
+      points: d => `Corners, all coordinates times ${n(d)}`,
+      n1: "Squared edge lengths", n1should: "Required",
+      n1note: (r) => `Divided by ${n(int(r.D) + "²")} this gives ${n(r.t)}, the square of the true edge length.`,
+      n2: "Squared distances", to: "to",
+      n2note: `The plane consists of exactly the points equally far from ${P(0)} and ${P(4)}. Using ${n("2<i>M</i> = <i>P</i><sub>1</sub> + <i>P</i><sub>3</sub>")} avoids halves. It is therefore compared with ${n("2<i>P</i><sub>0</sub>")} and ${n("2<i>P</i><sub>4</sub>")}.`,
+      n3: "Mirror image and corner",
+      n3note: (s, m) => `Computed with ${n(`<i>P</i><sub>1</sub>′ = <i>P</i><sub>1</sub> − (<i>s</i>/<i>n</i>) <i>P</i><sub>4</sub>`)}. Here ${n(`<i>s</i> = (2<i>P</i><sub>1</sub> − <i>P</i><sub>4</sub>) · <i>P</i><sub>4</sub> = ${s}`)} and ${n(`<i>n</i> = ${m}`)}.`,
+      n3p2: ok => ok ? `${P(2, "′")} equals ${P(2)}.` : `${P(2, "′")} does not equal ${P(2)}.`,
+      diff1: `Joe and Noble only fix ${P(2)} and the midpoint ${M}. The segment ${PP(1, 3)} may pass through the plane at a slant, as long as its midpoint ${M} lies in the plane. For a reflection this segment must be perpendicular to the plane. So every such reflection also satisfies the condition of Joe and Noble. The converse is false.`,
+      diff2: `The pentagon for ${root(190)} with denominator ${n(11)} is a counterexample. ${P(2)} and ${M} lie exactly in the plane, but ${P(1, "′")} and ${P(3)} are different points. None of the five numberings gives a reflection. The same holds for the examples for ${root(358)} with denominator ${n(3)} and for ${root(1978)} with denominator ${n(15)}.`,
+      diff3: `Instead of a reflection, all three counterexamples have a half-turn. Rotating them by 180 degrees about the line through ${P(2)} and ${M} swaps ${P(0)} with ${P(4)} and ${P(1)} with ${P(3)}. The page checks this exactly as well.`,
+      head: ["Squared edge length", "Free", "Joe and Noble", "Mirror"],
+      passed: (a, b, c) => `<strong>${a} of ${b} rows pass every check.</strong> They cover all ${c} entries of the overview.`
+    }
+  };
+
+  /* ---------- Zustand ---------- */
+
+  const state = { lang: /^#en\b/i.test(location.hash) ? "en" : "de", v: values.findIndex(v => v.t === 190n), q: 0, tab: 0, view: 0, nums: false, R: null };
+  const cur = () => values[state.v], T = () => L[state.lang];
+
+  /* ---------- Zeichnung, gerundete Zahlen ---------- */
+
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const minus = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const scale = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
+  const mid = (a, b) => scale([a[0] + b[0], a[1] + b[1], a[2] + b[2]], .5);
+  const unit = a => scale(a, 1 / Math.hypot(...a));
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const flip = v => [-v[0], v[1], v[2]];
+  const mul = (A, B) => A.map(r => [0, 1, 2].map(j => r[0] * B[0][j] + r[1] * B[1][j] + r[2] * B[2][j]));
+  const rotX = a => [[1, 0, 0], [0, Math.cos(a), -Math.sin(a)], [0, Math.sin(a), Math.cos(a)]];
+  const rotY = a => [[Math.cos(a), 0, Math.sin(a)], [0, 1, 0], [-Math.sin(a), 0, Math.cos(a)]];
+  const RAD = Math.PI / 180, FRONT = [[1, 0, 0], [0, 1, 0], [0, 0, 1]], FACE = [[0, 0, -1], [0, 1, 0], [1, 0, 0]];
+  function segDist(p, a, b) {
+    const vx = b[0] - a[0], vy = b[1] - a[1], l = vx * vx + vy * vy, s = l ? Math.max(0, Math.min(1, ((p[0] - a[0]) * vx + (p[1] - a[1]) * vy) / l)) : 0;
+    return Math.hypot(p[0] - a[0] - s * vx, p[1] - a[1] - s * vy);
+  }
+
+  // Gleiche Aufstellung für alle Figuren: P0P4 waagerecht, die Ebene ist x = 0, P2 zeigt nach oben. Nur Drehung und Verschiebung.
+  function stand(r) {
+    const d = Number(r.D), p = r.P.map(v => v.map(x => Number(x) / d)), m = mid(p[0], p[4]);
+    const X = unit(minus(p[4], p[0])), up = minus(p[2], m), Y = unit(minus(up, scale(X, dot(up, X)))), Z = cross(X, Y);
+    return p.map(v => { const w = minus(v, m); return [dot(w, X), dot(w, Y), dot(w, Z)]; });
+  }
+  values.forEach(v => {
+    const qs = v.figs.map(stand), all = qs.flat(), every = all.concat(all.map(flip));
+    let c = [0, 0, 0];
+    for (let i = 1; i < 300; i++) { let far = every[0]; for (const w of every) if (Math.hypot(...minus(w, c)) > Math.hypot(...minus(far, c))) far = w; c = c.map((x, j) => x + (far[j] - x) / (i + 1)); }
+    c[0] = 0;
+    const span = i => [Math.min(...all.map(w => w[i])), Math.max(...all.map(w => w[i]))];
+    v.g = { qs, c, radius: Math.max(...every.map(w => Math.hypot(...minus(w, c)))), y: span(1), z: span(2) };
+    // Schräge Ansicht: Ecken und Kanten aller drei Figuren möglichst weit auseinander.
+    let best = -1;
+    for (let yaw = -60; yaw <= 60; yaw += 5) for (let pitch = 8; pitch <= 28; pitch += 5) {
+      if (Math.abs(yaw) < 25) continue;
+      const R = mul(rotX(pitch * RAD), rotY(yaw * RAD)); let gap = Infinity;
+      for (const q of qs) { const s = q.map(w => [dot(R[0], w), dot(R[1], w)]);
+        for (let i = 0; i < 5; i++) { for (let j = i + 1; j < 5; j++) gap = Math.min(gap, Math.hypot(s[i][0] - s[j][0], s[i][1] - s[j][1])); for (const [a, b] of EDGES) if (a !== i && b !== i) gap = Math.min(gap, 1.5 * segDist(s[i], s[a], s[b])); } }
+      if (gap > best) { best = gap; v.oblique = R; }
+    }
+    const ys = every.map(w => dot(v.oblique[1], minus(w, c)));   // senkrecht mittig, für alle drei Bilder gleich
+    v.g.lift = Math.max(-.12, Math.min(.12, -(Math.max(...ys) + Math.min(...ys)) / 2 / v.g.radius)) * v.g.radius;
+  });
+  const preset = i => [cur().oblique, FRONT, FACE][i];
+
+  const mix = (a, b, k) => "rgb(" + [0, 1, 2].map(i => Math.round(a[i] + (b[i] - a[i]) * k)).join() + ")";
+  const FAR = { edge: [112, 146, 165], pick: [203, 84, 128] }, NEAR = { edge: [23, 72, 98], pick: [176, 20, 74] };
+  const f1 = x => x.toFixed(1), NAME = i => `<tspan font-style="italic">P</tspan><tspan class="s">${i}</tspan>`;
+
+  function draw(el, idx, small) {
+    const W = el.clientWidth, H = el.clientHeight; if (!W || !H) return;
+    const g = cur().g, q = g.qs[idx], fig = cur().figs[idx], R = state.R, Q = state.q, { c, radius } = g;
+    const pad = small ? 5 : 14, k = Math.min((W - 2 * pad) / radius, (H - 2 * pad) / (radius + Math.abs(g.lift))) / 2, u = small ? .42 : Math.max(.7, Math.min(1.15, k * radius / 190));
+    const at = v => { const w = minus(v, c); return [W / 2 + k * dot(R[0], w), H / 2 - k * (dot(R[1], w) + g.lift), dot(R[2], w) / radius]; };
+    const near = z => Math.max(0, Math.min(1, (z + .8) / 1.6)), eps = 1e-7 * radius, side = v => Math.abs(v[0]) < eps ? 0 : Math.sign(v[0] * R[2][0]);
+    const face = Math.abs(R[2][0]) > .995, items = [], defs = [], joint = new Map(), sticks = [], rounds = [];
+
+    // An der Ebene geteilt, damit vorn und hinten stimmen.
+    const cut = (a, b) => { if (a[0] * b[0] < 0 && Math.abs(a[0]) > eps && Math.abs(b[0]) > eps) { const s = a[0] / (a[0] - b[0]), m = [0, a[1] + s * (b[1] - a[1]), a[2] + s * (b[2] - a[2])]; return [[a, m], [m, b]]; } return [[a, b]]; };
+    function stick(A, B, kind, w0, w1, dash) {
+      for (const [a3, b3] of cut(A, B)) {
+        const a = at(a3), b = at(b3), dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, z = (a[2] + b[2]) / 2, key = 10 * side(mid(a3, b3)) + z;
+        for (const e of [A, B]) if (e === a3 || e === b3) joint.set(e, Math.max(key, joint.has(e) ? joint.get(e) : key));
+        sticks.push([a, b]);
+        if (dash) { items.push([key, `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" stroke="${mix(FAR[kind], NEAR[kind], near(z))}" stroke-width="${f1(1.8 * u)}" stroke-dasharray="${small ? "3 3" : "6 5"}"/>`]); continue; }
+        const wa = (w0 + (w1 - w0) * near(a[2])) * u / 2, wb = (w0 + (w1 - w0) * near(b[2])) * u / 2, id = el.id + "g" + defs.length;
+        defs.push(`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0] + .1)}" y2="${f1(b[1])}"><stop stop-color="${mix(FAR[kind], NEAR[kind], near(a[2]))}"/><stop offset="1" stop-color="${mix(FAR[kind], NEAR[kind], near(b[2]))}"/></linearGradient>`);
+        items.push([key, `<path d="M${f1(a[0] + nx * wa)} ${f1(a[1] + ny * wa)}L${f1(b[0] + nx * wb)} ${f1(b[1] + ny * wb)}L${f1(b[0] - nx * wb)} ${f1(b[1] - ny * wb)}L${f1(a[0] - nx * wa)} ${f1(a[1] - ny * wa)}Z" fill="url(#${id})"/>`]);
+      }
+    }
+    const ball = (v, size, kind) => { const p = at(v); rounds.push([p[0], p[1], (size + 3 * near(p[2])) * u]); items.push([Math.max(10 * side(v) + p[2], joint.has(v) ? joint.get(v) : -99) + .001, `<circle class="b" cx="${f1(p[0])}" cy="${f1(p[1])}" r="${f1((size + 3 * near(p[2])) * u)}" fill="${mix(FAR[kind], NEAR[kind], near(p[2]))}"/>`]); };
+    const ring = (v, color) => { const p = at(v); rounds.push([p[0], p[1], 13.2 * u]); items.push([10 * side(v) + p[2] + 4, `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${f1(12 * u)}" fill="none" stroke="${color}" stroke-width="${f1(2.4 * u)}"/>`]); };
+
+    // Die Ebene, in allen Bildern dieselbe
+    const py = g.y, pz = g.z, m = radius * .07, corner = [[0, py[0] - m, pz[0] - m], [0, py[1] + m, pz[0] - m], [0, py[1] + m, pz[1] + m], [0, py[0] - m, pz[1] + m]].map(at);
+    items.push([0, `<path class="plane" d="M${corner.map(p => f1(p[0]) + " " + f1(p[1])).join("L")}Z" fill="#096e67" fill-opacity="${Q === 0 ? .08 : .16}" stroke="#096e67" stroke-opacity="${Q === 0 ? .4 : .7}" stroke-width="${state.view === 1 ? 2 : 1.2}"/>`]);
+
+    const mirrorHit = fig.res.mirror[0], onPlane = fig.res.jn[0], hot = new Set(), extra = [];
+    const M3 = mid(q[1], q[3]); if (onPlane) M3[0] = 0;
+    const P2 = onPlane ? [0, q[2][1], q[2][2]] : q[2], pts = q.map((v, i) => i === 2 ? P2 : v);
+    EDGES.forEach(([a, b]) => stick(pts[a], pts[b], Q === 0 ? "pick" : "edge", 3, 8));
+
+    if (Q === 1) {
+      hot.add(2); stick(pts[1], M3, "edge", 0, 0, true); stick(M3, pts[3], "edge", 0, 0, true);
+      for (const v of [P2, M3]) if (Math.abs(v[0]) > eps) { const foot = [0, v[1], v[2]]; stick(v, foot, "pick", 2, 3); ring(foot, "#096e67"); } else ring(v, "#096e67");
+      ball(M3, 4, "pick");
+      extra.push([M3, `<tspan font-style="italic">M</tspan>`, "#b0144a", "M"]);
+    }
+    if (Q === 2 && !face) {
+      // Spiegelbild als breites Band hinter den Kanten der jeweiligen Seite
+      const band = { "-1": "", 0: "", 1: "" };
+      EDGES.forEach(([a, b]) => cut(flip(pts[a]), flip(pts[b])).forEach(([x, y]) => { const s = at(x), e = at(y); band[side(mid(x, y))] += `<path d="M${f1(s[0])} ${f1(s[1])}L${f1(e[0])} ${f1(e[1])}"/>`; }));
+      pts.forEach(v => { const s = at(flip(v)); band[side(flip(v))] += `<circle cx="${f1(s[0])}" cy="${f1(s[1])}" r="${f1(7.5 * u)}" stroke="none"/>`; });
+      for (const s of [-1, 0, 1]) if (band[s]) items.push([s * 10 - 4, `<g class="band" opacity=".36" fill="#096e67" stroke="#096e67" stroke-width="${f1(15 * u)}">${band[s]}</g>`]);
+      const image = flip(pts[1]); ring(image, "#096e67"); hot.add(3);
+      if (!mirrorHit) { stick(image, pts[3], "pick", 0, 0, true); extra.push([image, `<tspan font-style="italic">P</tspan><tspan class="s">1</tspan><tspan class="e">′</tspan>`, "#096e67", "P1′"]); }
+    }
+    if (Q === 2 && face) { hot.add(1); hot.add(3); }
+    pts.forEach((v, i) => ball(v, 4.5, Q === 0 || hot.has(i) ? "pick" : "edge"));
+    items.sort((a, b) => a[0] - b[0]);
+
+    let words = "";
+    if (!small) {
+      const size = Math.round(18 * Math.max(.9, Math.min(1.15, u)));
+      // Fallen Ecken im Bild zusammen, bekommen sie eine gemeinsame Beschriftung.
+      const groups = [];
+      const join = (v, html, color, key) => { const p = at(v), o = groups.find(x => Math.hypot(x.p[0] - p[0], x.p[1] - p[1]) < 5); if (o) { o.html += ", " + html; o.keys.push(key); if (color) o.color = color; } else groups.push({ p, html, color, keys: [key] }); };
+      pts.forEach((v, i) => join(v, NAME(i) + (Q === 2 && !face && mirrorHit && i === 3 ? ` = <tspan font-style="italic">P</tspan><tspan class="s">1</tspan><tspan class="e">′</tspan>` : ""), hot.has(i) ? "#b0144a" : "", "P" + i));
+      extra.forEach(x => join(...x));
+      // Jede Beschriftung sucht reihum die freieste Stelle. Kanten, Punkte, Ringe und andere Schilder zählen als Hindernis.
+      const placed = [], spots = groups.map(o => {
+        let dx = 0, dy = 0; groups.forEach(x => { if (x === o) return; const d = Math.hypot(x.p[0] - o.p[0], x.p[1] - o.p[1]); dx -= (x.p[0] - o.p[0]) / d; dy -= (x.p[1] - o.p[1]) / d; });
+        const plain = o.html.replace(/<[^>]*>/g, ""), hw = o.hw = size * (.27 * plain.length + (/′/.test(plain) ? -.06 : 0)), hh = size * .52, start = Math.atan2(dy, dx);
+        const own = Math.max(...rounds.filter(r => Math.hypot(r[0] - o.p[0], r[1] - o.p[1]) < 5).map(r => r[2]), 6 * u);
+        const over = (v, k) => k * Math.max(0, 1 - v) ** 2;
+        let best = null, least = 1e9;
+        for (let i = 0; i < 24; i++) for (let step = 0; step < 4; step++) {
+          const a = start + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * Math.PI / 12, ca = Math.cos(a), sa = Math.sin(a), r = own + 3 + step * size * .4 + 1 / Math.hypot(ca / hw, sa / hh);
+          const s = [o.p[0] + ca * r, o.p[1] + sa * r]; let cost = .012 * Math.ceil(i / 2) + .09 * step;
+          if (s[0] < hw + 3 || s[0] > W - hw - 3 || s[1] < hh + 3 || s[1] > H - hh - 6) cost += 5;
+          for (const [x, y] of sticks) { const kx = hw + 4 * u, ky = hh + 4 * u; cost += over(segDist([s[0] / kx, s[1] / ky], [x[0] / kx, x[1] / ky], [y[0] / kx, y[1] / ky]), 4); }
+          for (const c of rounds) cost += over(Math.hypot((s[0] - c[0]) / (hw + c[2] + 1), (s[1] - c[1]) / (hh + c[2] + 1)), 8);
+          for (const c of placed) cost += Math.abs(s[0] - c[0]) < hw + c[2] + 2 && Math.abs(s[1] - c[1]) < 2 * hh + 1 ? 9 : 0;
+          if (cost < least) { least = cost; best = s; }
+        }
+        placed.push([best[0], best[1], hw]);
+        return best;
+      });
+      words = groups.map((o, i) => { const half = o.hw + 3, x = Math.max(half, Math.min(W - half, spots[i][0])), y = Math.max(size * .75, Math.min(H - size * .6, spots[i][1])) + size * .33;
+        // Tiefgestellte Ziffern und Strich ohne baseline-shift, das nicht jeder Browser kann
+        const html = o.html.replace(/<tspan class="s">(.)<\/tspan>/g, (_, d) => `<tspan dy="${f1(size * .22)}" font-size="${f1(size * .7)}">${d}</tspan><tspan dy="${f1(-size * .22)}">\u200b</tspan>`).replace(/ class="e"/g, "");
+        return `<text x="${f1(x)}" y="${f1(y)}" text-anchor="middle" font-size="${size}"${o.color ? ` style="fill:${o.color}"` : ""} data-l="${o.keys.join(" ")}">${html}</text>`; }).join("");
+    }
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs>${defs.join("")}</defs>${items.map(i => i[1]).join("")}${words}</svg>`;
+  }
+  function drawAll() { for (let i = 0; i < 3; i++) { draw($("v" + i), i, false); draw($("m" + i), i, true); } }
+
+  function turn(el, dx, dy) {
+    const l = Math.hypot(dx, dy); if (!l) return;
+    const a = l / (Math.min(el.clientWidth, el.clientHeight) * .45), x = dy / l, y = dx / l, co = Math.cos(a), si = Math.sin(a), t = 1 - co;
+    state.R = mul([[t * x * x + co, t * x * y, si * y], [t * x * y, t * y * y + co, -si * x], [-si * y, si * x, co]], state.R);
+    if (state.view !== -1) { state.view = -1; controls(); }
+    drawAll();
+  }
+  function look(i) { state.view = i; state.R = preset(i); controls(); drawAll(); }
+
+  /* ---------- Aufbau und Texte ---------- */
+
+  const mark = ok => ok
+    ? `<svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 11.8 9 17 18.5 5.5" fill="none" stroke="#096e67" stroke-width="2.6"/></svg>`
+    : `<svg viewBox="0 0 22 22" aria-hidden="true"><path d="M5 5 17 17M17 5 5 17" fill="none" stroke="#b0144a" stroke-width="2.6"/></svg>`;
+
+  $("cols").innerHTML = KINDS.map((k, i) => `<article class="col" id="c${i}" style="--c:${i + 1}" aria-labelledby="n${i}"><div class="head"><h3 id="n${i}"></h3><p class="def" id="d${i}"></p></div><div class="fine" id="f${i}"></div><div class="view" id="v${i}" tabindex="0" role="application"></div><div class="ans" id="a${i}"></div></article>`).join("");
+  $("ncols").innerHTML = KINDS.map((k, i) => `<div class="nums" id="x${i}"></div>`).join("");
+  $("tabs").innerHTML = KINDS.map((k, i) => `<button type="button" role="tab" id="t${i}" data-tab="${i}" aria-controls="c${i}"><span id="tn${i}"></span><span class="mini" id="m${i}"></span><span id="td${i}"></span></button>`).join("");
+
+  // Lineal: eine Einheit, in D Teile geteilt
+  function ruler(D) {
+    let d = ""; const strong = D <= 15;
+    for (let i = 0; i <= D; i++) { const x = (2 + 996 * i / D).toFixed(1), end = i === 0 || i === D; d += `M${x} ${end ? 0 : strong ? 4 : 6}V16`; }
+    return `<svg viewBox="0 0 1000 16" preserveAspectRatio="none" aria-hidden="true"><path d="M2 15.2H998" stroke="#174862" stroke-width="1.6" vector-effect="non-scaling-stroke"/><path d="${d}" stroke="#174862" stroke-width="${D > 40 ? .8 : 1.4}" vector-effect="non-scaling-stroke" fill="none"/></svg>`;
+  }
+
+  // Gerundete Abstände, nur zur Beschreibung
+  function rough(i) { const q = cur().g.qs[i]; return { p2: Math.abs(q[2][0]), m: Math.abs(q[1][0] + q[3][0]) / 2, gap: Math.hypot(q[1][0] + q[3][0], q[1][1] - q[3][1], q[1][2] - q[3][2]) }; }
+
+  function answer(i) {
+    const r = cur().figs[i], t = T(), x = rough(i), Q = state.q, ok = [r.res.edges, r.res.jn[0], r.res.mirror[0]][Q]; let text;
+    if (Q === 0) text = `<p>${ok ? t.a1[0](r.t) : t.a1[1]()}</p>`;
+    if (Q === 1) text = ok ? `<p>${t.a2yes}</p>` : `<p>${t.a2no(t.dec(x.p2), t.dec(x.m))}</p><p>${r.res.jn.some(Boolean) ? t.a2some : t.a2none}</p>`;
+    if (Q === 2) text = ok ? `<p>${t.a3yes}</p>` : `<p>${t.a3no(t.dec(x.gap))}</p><p>${r.res.mirror.some(Boolean) ? t.a3some : t.a3none}${r.res.half ? " " + t.half : ""}</p>`;
+    const twin = cur().figs.findIndex(o => o === r);
+    return `${mark(ok)}<div>${text}${twin < i ? `<p class="small same">${t.sameAs(t.names[twin])}</p>` : ""}</div>`;
+  }
+
+  const p = (i, s = "") => `<i>P</i><sub>${i}</sub>${s}`;
+  function numbers(i) {
+    const r = cur().figs[i], t = T(), Q = state.q;
+    let html = `<h4>${t.points(int(r.D))}</h4><table><thead><tr><th></th><th scope="col"><i>x</i></th><th scope="col"><i>y</i></th><th scope="col"><i>z</i></th></tr></thead><tbody>${r.P.map((v, j) => `<tr><th scope="row">${p(j)}</th>${v.map(x => `<td>${int(x)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+    if (Q === 0) {
+      const parts = EDGES.map(([a, b]) => sub(r.P[b], r.P[a]).map(x => int(x * x)).join(" + "));
+      html += `<h4>${t.n1}</h4><table class="sums"><tbody>${EDGES.map(([a, b], j) => `<tr><th scope="row">${p(a)}${p(b)}</th><td>${parts[j]}</td><td>${int(r.res.sums[j])}</td></tr>`).join("")}</tbody><tfoot><tr><th colspan="2">${t.n1should} ${r.t} · ${int(r.D)}²</th><td>${int(r.n)}</td></tr></tfoot></table><p>${t.n1note(r)}</p>`;
+    }
+    if (Q === 1) {
+      const d = distances(r.P), line = (name, [a, b]) => `<tr><th scope="row">${name}</th><td>${int(a)}</td><td class="${a === b ? "eq" : "ne"}">${a === b ? "=" : "≠"}</td><td>${int(b)}</td></tr>`;
+      const head = (k) => `<tr><th></th><th scope="col"><span style="font-family:var(--text)">${t.to}</span> ${k}${p(0)}</th><th></th><th scope="col"><span style="font-family:var(--text)">${t.to}</span> ${k}${p(4)}</th></tr>`;
+      html += `<h4>${t.n2}</h4><table class="fit"><thead>${head("")}</thead><tbody>${line(p(2), d.P2)}</tbody></table><table class="fit"><thead>${head("2")}</thead><tbody>${line("2<i>M</i>", d.M2)}</tbody></table><p>${t.n2note}</p>`;
+    }
+    if (Q === 2) {
+      const a = mirrored(r.P, r.P[1]), ok2 = lands(r.P, 2, 2);
+      html += `<h4>${t.n3}</h4><table class="fit"><thead><tr><th></th><th scope="col">${p(1, "′")}</th><th></th><th scope="col">${p(3)}</th></tr></thead><tbody>${a.top.map((x, j) => { const eq = x === a.n * r.P[3][j]; return `<tr><th scope="row"><i>${"xyz"[j]}</i></th><td>${frac(x, a.n)}</td><td class="${eq ? "eq" : "ne"}">${eq ? "=" : "≠"}</td><td>${int(r.P[3][j])}</td></tr>`; }).join("")}</tbody></table><p>${t.n3p2(ok2)}</p><p>${t.n3note(int(a.s), int(a.n))}</p>`;
+    }
+    return html;
+  }
+
+  function controls() {
+    const t = T(), focus = document.activeElement && document.activeElement.dataset ? { ...document.activeElement.dataset } : {};
+    document.querySelectorAll("[data-value].pill").forEach(b => b.setAttribute("aria-pressed", BigInt(b.dataset.value) === cur().t));
+    const rare = SPECIAL.includes(cur().t);
+    $("value").innerHTML = (rare ? `<option value="" selected>${t.others}</option>` : "") + values.map((v, i) => SPECIAL.includes(v.t) ? "" : `<option value="${i}"${i === state.v ? " selected" : ""}>${v.t}</option>`).join("");
+    $("value").className = rare ? "" : "pill"; $("value").setAttribute("aria-label", t.others);
+    $("qs").innerHTML = t.qs.map((x, i) => `<li><button type="button" data-q="${i}" aria-pressed="${i === state.q}">${x}</button></li>`).join("");
+    $("explain").innerHTML = t.explain[state.q];
+    $("views").innerHTML = t.views.map((x, i) => `<button class="pill" type="button" data-view="${i}" aria-pressed="${i === state.view}">${x}</button>`).join("");
+    $("toggle").innerHTML = `<button class="link" type="button" data-nums="1" aria-expanded="${state.nums}">${state.nums ? t.hide : t.show}</button>`;
+    const turned = cur().figs[1].res;
+    $("caption").innerHTML = state.view < 0 ? t.free : state.view === 1 && state.q === 2 && turned.half && !turned.mirror[0] ? t.halfView : t.captions[state.view] + (state.view === 2 && state.q === 2 ? " " + t.bandOff : "");
+    for (const k of ["q", "view", "nums"]) if (focus[k] != null) { const b = document.querySelector(`button[data-${k}="${focus[k]}"]`); if (b) b.focus({ preventScroll: true }); }
+  }
+  function figures() {
+    const t = T(), v = cur();
+    v.figs.forEach((r, i) => {
+      const d = int(r.D);
+      $("n" + i).textContent = $("tn" + i).textContent = t.names[i];
+      $("d" + i).innerHTML = t.defs[i];
+      $("f" + i).innerHTML = `<b>${t.den} ${n(d)}</b>${ruler(Number(r.D))}<span class="small">${t.ruler(d)}</span>`;
+      $("td" + i).innerHTML = `${t.den} ${n(d)}`;
+      $("v" + i).setAttribute("aria-label", t.viewLabel(t.names[i], d));
+      $("a" + i).innerHTML = answer(i);
+      $("ncols").hidden = !state.nums; $("x" + i).innerHTML = state.nums ? numbers(i) : ""; $("x" + i).classList.toggle("on", i === state.tab);
+      $("c" + i).classList.toggle("on", i === state.tab);
+      $("t" + i).setAttribute("aria-selected", i === state.tab);
+    });
+    $("kinds").innerHTML = t.kinds(v, v.count);
+  }
+  function words() {
+    const t = T(), good = rows.filter(r => r.res.ok).length, entries = rows.reduce((s, r) => s + r.kinds.length, 0);
+    document.documentElement.lang = state.lang;
+    statics.forEach(el => { el.innerHTML = (state.lang === "de" ? DE : EN)[el.dataset.t]; });
+    document.title = (state.lang === "de" ? DE : EN).title;
+    $("lang").textContent = t.other; $("lang").lang = t.otherLang;
+    $("diff1").innerHTML = t.diff1; $("diff2").innerHTML = t.diff2; $("diff3").innerHTML = t.diff3;
+    $("all").innerHTML = `<thead><tr>${t.head.map(h => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${values.map((v, i) => `<tr${SPECIAL.includes(v.t) ? ' class="special"' : ""}><th scope="row"><button class="link" type="button" data-row="${i}">${v.t}</button></th>${v.figs.map(r => `<td>${int(r.D)}</td>`).join("")}</tr>`).join("")}</tbody>`;
+    $("passed").innerHTML = t.passed(good, rows.length, entries); $("passed").className = good === rows.length ? "" : "fail";
+  }
+  function refresh() { controls(); figures(); drawAll(); }
+  function choose(i) { state.v = i; state.view = Math.max(0, state.view); state.R = preset(state.view); refresh(); }
+
+  /* ---------- Bedienung ---------- */
+
+  $("value").addEventListener("change", e => { if (e.target.value !== "") choose(Number(e.target.value)); });
+  document.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
+    if (d.value) choose(values.findIndex(v => v.t === BigInt(d.value)));
+    else if (d.q) { state.q = Number(d.q); refresh(); }
+    else if (d.view) look(Number(d.view));
+    else if (d.nums) { state.nums = !state.nums; refresh(); }
+    else if (d.tab) { state.tab = Number(d.tab); figures(); drawAll(); }
+    else if (d.row) { choose(Number(d.row)); document.querySelector(".page").scrollIntoView(); }
+    else if (b.id === "counter") { state.q = 2; state.tab = 1; state.view = 0; choose(values.findIndex(v => v.t === 190n)); document.querySelector(".show").scrollIntoView(); $("v1").focus({ preventScroll: true }); }
+    else if (b.id === "lang") {
+      state.lang = state.lang === "de" ? "en" : "de";
+      try { history.replaceState(null, "", state.lang === "en" ? "#en" : "#"); } catch (err) { /* eingebettete Vorschau */ }
+      words(); refresh();
+    }
+  });
+  let grab = null;
+  document.querySelectorAll(".view").forEach(el => {
+    el.addEventListener("pointerdown", e => { if (grab || (e.pointerType === "mouse" && e.button !== 0)) return; grab = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false }; try { el.setPointerCapture(e.pointerId); } catch (err) { /* ohne Belang */ } });
+    el.addEventListener("pointermove", e => {
+      if (!grab || e.pointerId !== grab.id || (!grab.moved && Math.hypot(e.clientX - grab.x, e.clientY - grab.y) < 4)) return;
+      grab.moved = true; el.classList.add("drag"); turn(el, e.clientX - grab.x, e.clientY - grab.y); grab.x = e.clientX; grab.y = e.clientY;
+    });
+    const drop = e => { if (grab && e.pointerId === grab.id) { grab = null; el.classList.remove("drag"); } };
+    el.addEventListener("pointerup", drop); el.addEventListener("pointercancel", drop);
+    // Ein Finger dreht. Ohne dies verschluckt der Browser nach schnellem Wischen den nächsten Fingertipp.
+    el.addEventListener("touchmove", e => { if (e.touches.length === 1 && e.cancelable) e.preventDefault(); }, { passive: false });
+    el.addEventListener("keydown", e => {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      const s = Math.min(el.clientWidth, el.clientHeight) * .45 * Math.PI / 36, by = { ArrowLeft: [-s, 0], ArrowRight: [s, 0], ArrowUp: [0, -s], ArrowDown: [0, s] }[e.key];
+      if (by) { e.preventDefault(); turn(el, ...by); } else if (e.key === "Home") { e.preventDefault(); look(0); }
+    });
+  });
+  window.addEventListener("resize", drawAll);
+  if (window.ResizeObserver) { const seen = new ResizeObserver(drawAll); document.querySelectorAll(".view, .mini").forEach(el => seen.observe(el)); }
+
+  state.R = preset(0); words(); refresh();
+})();
+</script>
+</body>
+</html>

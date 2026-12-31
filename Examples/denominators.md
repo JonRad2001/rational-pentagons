@@ -49,6 +49,27 @@ The checker verifies the anchor, distinctness, all ten point pairs (including
 absence of chords), and the indicated symmetry equations. It checks that
 the gcd of $D$ and all numerator entries is one.
 
+## Seeing the difference
+
+The [offline comparison](Grid.html) reads the same 33 witnesses from its embedded copy of the TSV. For each of the three highlighted rows, the JN witness has a half-turn about the line through $P_2$ and the midpoint of $P_0,P_4$. This line also contains the midpoint of $P_1,P_3$. The [lattice paper, §§12 and 14](https://isitsolved.com/journal/2612.02143/five-diagonals-and-the-symmetries-of-lattice-pentagons) explains the two kinds of symmetry.
+
+For a direct check, let $c=(P_0+P_4)/2$, $a=P_2-c$ and $e=P_4-P_0$. Write $x=P_i-c$ and use the actual rational coordinates. The half-turn and plane reflection send $P_i$ respectively to
+
+$$
+c+2a\frac{a\cdot x}{a\cdot a}-x,\qquad
+c+x-2e\frac{e\cdot x}{e\cdot e}.
+$$
+
+The first expression gives $P_{4-i}$ at all five indices in each of these three examples. For the second, the table gives the squared distance between the image of $P_1$ and $P_3$. A reflection in the designated plane would require zero. Checking all five choices of the distinguished edge rules out the other bisector planes as well.
+
+| $t$ | JN witness denominator | Squared discrepancy |
+|---:|---:|---:|
+| 190 | 11 | $74649600/278179$ |
+| 358 | 3 | $141376/14499$ |
+| 1978 | 15 | $11587216/9675$ |
+
+The calculation concerns these particular placements. The lower bounds below address all possible placements with a smaller denominator.
+
 ## Why the searches suffice
 
 In numerator coordinates set $n=tD^2$, $P_0=0$, $P_4=e$, and write the four

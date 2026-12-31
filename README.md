@@ -22,6 +22,10 @@ The [first external Lean receipt](https://isitsolved.com/lean/receipts/3cc8358d1
 
 The [coplanar case](https://isitsolved.com/journal/2612.02141/odd-coplanar-vector-cycles-in-three-dimensions) imposes an additional plane condition on the steps. The [lattice paper](https://isitsolved.com/journal/2612.02143/five-diagonals-and-the-symmetries-of-lattice-pentagons) tests the five diagonals when all vertices must be integral. The [denominator paper](https://isitsolved.com/journal/2612.02144/the-least-denominator-of-a-rational-mirror-pentagon) bounds the cost of imposing a reflection in rational space. The two receipts for this repository have separate scopes from these follow-up works.
 
+## Compare three choices of symmetry
+
+[Save the offline comparison](https://raw.githubusercontent.com/JonRad2001/rational-pentagons/main/Examples/Grid.html) as **Grid.html** and open it in a browser. Select $190$ and the third question to see the reflected copy of each pentagon. All three have the same side length. The middle one meets the two conditions of Joe and Noble, yet its reflected point $P_1$ misses $P_3$ by about $16.38$ units. The middle pentagon has a half-turn symmetry. The one on the right has a plane of reflection. Try $358$ and $1978$ for the other two cases where the least denominators differ.
+
 ## Try the five points
 
 For squared length $22$, a grid of thirds already permits a plane of reflection. Divide each entry below by **3**.

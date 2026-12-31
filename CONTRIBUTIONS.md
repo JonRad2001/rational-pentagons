@@ -10,7 +10,7 @@
 
 ## Additional examples
 
-Jonathan Radeck directed the review. GPT-6.3 Astra found the reflected example on the grid of thirds and checked minimal denominators by integer point enumeration. A second Astra calculation used necessary arithmetic tests and explicit witnesses to reproduce all 48 minima. Claude Opus 5.6 implemented the interactive example. The grid of thirds for unrestricted pentagons and the integral obstruction at 22 are credited to Brouwer, Joe and Noble in [the numerical supplement](Examples/denominators.md).
+Jonathan Radeck directed the review. GPT-6.3 Astra found the reflected example on the grid of thirds and checked minimal denominators by integer point enumeration. A second Astra calculation used necessary arithmetic tests and explicit witnesses to reproduce all 48 minima. Claude Opus 5.6 implemented the two interactive examples. GPT-6.3 Astra independently checked the exact equations and all five choices of the distinguished edge for each grid witness. The grid of thirds for unrestricted pentagons and the integral obstruction at 22 are credited to Brouwer, Joe and Noble in [the numerical supplement](Examples/denominators.md).
 
 ## Source comparison
 

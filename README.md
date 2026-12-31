@@ -12,6 +12,20 @@ The [public Lean receipt](https://isitsolved.com/lean/receipts/3cc8358d19e1) rep
 
 The [coplanar case](https://isitsolved.com/journal/2612.02141/odd-coplanar-vector-cycles-in-three-dimensions) imposes an additional plane condition on the steps. The [lattice paper](https://isitsolved.com/journal/2612.02143/five-diagonals-and-the-symmetries-of-lattice-pentagons) tests the five diagonals when all vertices must be integral. The [denominator paper](https://isitsolved.com/journal/2612.02144/the-least-denominator-of-a-rational-mirror-pentagon) bounds the cost of imposing a reflection in rational space. None of these follow-up papers is covered by the six-theorem receipt above.
 
+## Try the five points
+
+For squared length $22$, a grid of thirds already permits a plane of reflection. Divide each entry below by **3**.
+
+```text
+(0,0,0)   (-14,1,1)   (-9,3,14)   (-4,16,16)   (6,9,9)
+```
+
+The first edge has squared length $(14^2+1^2+1^2)/9=22$. [Download the interactive example](https://raw.githubusercontent.com/JonRad2001/rational-pentagons/main/Examples/Pentagons.html) and open the saved HTML file in a browser to check all ten distances, rotate the points and inspect the reflection. The page runs offline in German and English.
+
+**Why thirds?** [Brouwer, Joe and Noble, Theorem 4](https://math.colgate.edu/~integers/a5Proc23/a5Proc23.pdf#page=8) rule out an integral pentagon at $22$. A step on a half-unit grid would also be integral, since three integer squares summing to $88$ must all be even. [On page 14](https://math.colgate.edu/~integers/a5Proc23/a5Proc23.pdf#page=14) the authors observe that thirds suffice for an unrestricted cycle at all 16 exceptional values. The coordinates above realize the reflection as well.
+
+The [finite checks](Examples/denominators.md) give the least denominators for those 16 values under three conditions. At squared length $190$ the minimum is 3 with no symmetry requirement, 11 under the midpoint condition of Joe and Noble and 85 for a plane of reflection. [All 33 coordinate lists](Examples/denominators.tsv) can be checked with `python3 Examples/denominators.py`. This supplementary calculation is separate from the Lean receipts.
+
 ## What the proof says
 
 Call the graph on rational triples with edges at distance $\sqrt t$ the distance graph of $t$. An induced cycle has distinct vertices and edges exactly between cyclic neighbors. Its length is the number of vertices. The **odd girth** is the smallest odd cycle length, with infinity allowed.
@@ -25,7 +39,7 @@ For any positive rational squared distance $t$, write $t=a^2s$ with $a$ a positi
 | Even $s$ divisible by a bad prime | 5 | All integers from 4 on |
 | Other even $s$ | 3 | All integers from 3 on |
 
-For example, the following integer triples divided by **33** give a symmetric induced pentagon at distance $\sqrt{22}$.
+In the original preprint the following integer triples divided by **33** give a symmetric induced pentagon at distance $\sqrt{22}$.
 
 ```text
 (0,0,0)   (143,-22,-55)   (165,121,-110)   (199,62,29)   (66,99,99)

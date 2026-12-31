@@ -8,6 +8,10 @@
 * **GPT-6.3 Astra** produced the initial approach via four prime values in a separate review. The main research session developed the two-prime proof with its explicit residue conditions, diagonalization, simultaneous norm representations and geometric assembly. Further GPT review simplified the frame and ordering. The main session implemented the rational arithmetic and pentagon formalization, triangle obstruction, Euclidean restatement, exact examples, package, preprint and verification scripts.
 * Separate AI checks compared the Lean types with the original questions, verified exact examples and read the mathematical argument. A review of the early side experiment detected incorrect quartic classifications. The project keeps the corrected exact checks in [Background.md](Background.md).
 
+## Additional examples
+
+Jonathan Radeck directed the review. GPT-6.3 Astra found the reflected example on the grid of thirds and checked minimal denominators by integer point enumeration. A second Astra calculation used necessary arithmetic tests and explicit witnesses to reproduce all 48 minima. Claude Opus 5.6 implemented the interactive example. The grid of thirds for unrestricted pentagons and the integral obstruction at 22 are credited to Brouwer, Joe and Noble in [the numerical supplement](Examples/denominators.md).
+
 ## Scope
 
 Classical facts, the questions, previously computed cases and earlier work are attributed in [Sources.md](Sources.md) and the [paper](Paper/Pentagons.pdf). The principal contribution presented here is the uniform rational construction, its formal proof and its use in an induced-length classification. These descriptions concern the work done in this project. They do not establish priority. Model review and local kernel replay do not constitute independent human peer review or certification by an outside research platform.

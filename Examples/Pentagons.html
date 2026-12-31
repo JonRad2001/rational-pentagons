@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fünf gleiche Kanten im Raum</title>
+<meta name="author" content="Jonathan Radeck">
+<style>
+:root {
+  --wall: #e3eaed;
+  --plinth: #f1f5f6;
+  --paper: #ffffff;
+  --ink: #152838;
+  --aside: #466072;
+  --line: #cbd6db;
+  --edge: #174862;
+  --plane: #096e67;
+  --pick: #b0144a;
+  --pick-wash: #faedf2;
+  --text: Seravek, "Gill Sans Nova", "Avenir Next", "Segoe UI Variable Text", "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  --math: Cambria, "STIX Two Text", STIXGeneral, "Times New Roman", "Noto Serif", serif;
+  --stage: 44vh;
+  --stage: 44svh;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; color-scheme: light; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 1.0625rem/1.5 var(--text); }
+p { margin: 0 0 .75em; }
+a { color: var(--edge); text-underline-offset: .18em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+button, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--edge); outline-offset: 2px; }
+.m, .num { font-family: var(--math); font-variant-numeric: lining-nums tabular-nums; }
+.m i { font-style: italic; }
+sub, sup { font-size: .7em; line-height: 0; }
+.nb { white-space: nowrap; }
+
+/* Die Figur */
+.stage { position: sticky; top: 0; z-index: 2; height: var(--stage); min-height: 230px; background: var(--wall); overflow: hidden; }
+.view { position: absolute; inset: 0; cursor: grab; touch-action: pinch-zoom; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.view:focus-visible { outline-offset: -4px; }
+.view.hit { cursor: pointer; }
+.view.drag { cursor: grabbing; }
+.view svg { display: block; width: 100%; height: 100%; pointer-events: none; }
+.view text { font-family: var(--math); fill: var(--ink); stroke: #e9eff1; stroke-width: 4px; stroke-linejoin: round; paint-order: stroke; }
+.stage-foot { white-space: nowrap; position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 0 16px 8px; pointer-events: none; font-size: .875rem; color: var(--aside); }
+.reset { pointer-events: auto; min-height: 44px; margin-right: -8px; padding: 0 8px; border: 0; background: none; color: var(--edge); text-decoration: underline; text-underline-offset: .18em; text-decoration-thickness: 1px; }
+.reset:hover { text-decoration-thickness: 2px; }
+
+/* Die Beschriftung */
+.label, .more { max-width: 40rem; margin: 0 auto; padding: 24px 16px 0; }
+.lang { position: absolute; z-index: 3; top: 4px; right: 8px; min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--edge); font-size: .9375rem; text-decoration: underline; text-underline-offset: .18em; text-decoration-thickness: 1px; }
+.lang:hover { text-decoration-thickness: 2px; }
+h1 { margin: 0 0 .5em; font-size: clamp(1.7rem, 1.3rem + 1.7vw, 2.5rem); line-height: 1.12; font-weight: 600; letter-spacing: -.015em; text-wrap: balance; }
+h2 { margin: 2.4em 0 .5em; font-size: 1.25rem; line-height: 1.25; font-weight: 600; }
+.pick-example { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 20px 0 24px; }
+.pick-example select { min-height: 44px; padding: 0 10px; border: 1px solid var(--aside); border-radius: 4px; background: var(--paper); max-width: 100%; font-family: var(--math); font-size: 1.0625rem; }
+
+/* Die vier Prüfungen */
+.checks { border-bottom: 1px solid var(--line); }
+.check h2 { margin: 0; font-size: 1.0625rem; font-weight: 400; border-top: 1px solid var(--line); }
+.check h2 button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 8px 0; border: 0; background: none; text-align: left; scroll-margin-top: calc(var(--stage) + 4px); }
+.check h2 button:hover span { text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+.check h2 button[aria-expanded="true"] { font-weight: 600; cursor: default; }
+.check h2 button[aria-expanded="true"]:hover span { text-decoration: none; }
+.why { border-bottom: 1px solid var(--line); }
+.why[hidden] { display: none; }
+.why summary { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 0; cursor: pointer; list-style: none; }
+.why summary::-webkit-details-marker { display: none; }
+.why summary::before { content: "+"; flex: none; width: 22px; text-align: center; font-size: 1.5rem; line-height: 1; color: var(--aside); }
+.why[open] summary { font-weight: 600; }
+.why[open] summary::before { content: "−"; }
+.why summary:hover { text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+.why div { padding-bottom: 12px; }
+.check svg { flex: none; width: 22px; height: 22px; }
+.panel { padding: 0 0 24px; }
+.panel[hidden] { display: none; }
+.rows { margin: 12px 0 0; padding: 0; list-style: none; }
+.rows button { display: grid; align-items: center; column-gap: 12px; width: 100%; min-height: 44px; padding: 4px 10px; border: 0; border-radius: 3px; background: none; text-align: left; }
+.rows button:hover { background: #eff4f6; }
+.rows button[aria-pressed="true"] { background: var(--pick-wash); color: var(--pick); }
+.head { display: grid; column-gap: 12px; margin: 16px 0 -8px; padding: 0 10px; font-size: .875rem; color: var(--aside); }
+.cols-bar { grid-template-columns: 3rem 1fr var(--n); }
+.cols-pt { grid-template-columns: 2.4em repeat(3, 1fr); }
+.cols-text { grid-template-columns: 1fr; }
+.r { text-align: right; }
+.bar { position: relative; display: block; height: 8px; }
+.bar b { position: absolute; left: 0; top: 0; height: 8px; border-radius: 1px; background: #bccbd3; }
+.bar b + b { background: var(--edge); }
+[aria-pressed="true"] .bar b { background: #e6b4c6; }
+[aria-pressed="true"] .bar b + b { background: var(--pick); }
+.key { margin: 8px 10px 0; font-size: .875rem; color: var(--aside); }
+.calc { container-type: inline-size; margin-top: 18px; padding: 14px 10px 0; border-top: 2px solid var(--pick); }
+.calc h3 { margin: 0 0 8px; font-size: 1.0625rem; font-weight: 600; }
+.calc table { width: 100%; border-collapse: collapse; margin: 0 0 14px; font-family: var(--math); font-variant-numeric: lining-nums tabular-nums; }
+.calc th, .calc td { padding: 2px 0 2px .45em; text-align: right; font-weight: 400; white-space: nowrap; }
+.calc th:first-child { padding-left: 0; text-align: left; }
+.calc thead th { color: var(--aside); }
+.calc thead th.t { font-family: var(--text); font-size: .875rem; }
+.calc tfoot th, .calc tfoot td { padding-top: 6px; }
+.calc tfoot tr:first-child > * { border-top: 1px solid var(--aside); }
+.calc tfoot td { font-weight: 700; }
+.calc tfoot th { font-family: var(--text); white-space: normal; }
+.calc tfoot .m { white-space: nowrap; }
+.calc .wide { font-size: min(1em, 4.5cqi); }
+.verdict { margin: 0; }
+.fail { color: var(--pick); font-weight: 600; }
+.after { margin: 14px 10px 0; }
+
+/* Hintergrund */
+.more { padding-bottom: 56px; }
+.more ul { margin: 0; padding: 0; list-style: none; }
+.more li { margin: 0 0 .75em; }
+.more li strong { font-weight: 600; }
+
+@media (max-width: 380px) {
+  .calc { padding-left: 0; padding-right: 0; }
+  .rows button, .head { column-gap: 8px; padding-left: 6px; padding-right: 6px; }
+}
+
+/* Breite Ansicht: Figur links, Beschriftung rechts. Auch für quer gehaltene Telefone. */
+@media (min-width: 900px), (min-width: 600px) and (max-height: 500px) {
+  .page { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(320px, 1fr); }
+  .exhibit { display: contents; }
+  .stage { grid-column: 1; grid-row: 1 / 3; align-self: start; height: 100vh; height: 100svh; min-height: 0; }
+  .label { grid-column: 2; grid-row: 1; width: 100%; margin: 0; padding: 56px clamp(16px, 3.2vw, 56px) 0; }
+  .more { grid-column: 2; grid-row: 2; width: 100%; margin: 0; padding-left: clamp(16px, 3.2vw, 56px); padding-right: clamp(16px, 3.2vw, 56px); }
+  .lang { right: clamp(8px, 2.6vw, 48px); }
+  .stage-foot { padding: 0 24px 16px; }
+  .check h2 button { scroll-margin-top: 8px; }
+}
+</style>
+</head>
+<body>
+<button class="lang" id="lang" type="button" lang="en">English</button>
+<div class="page">
+<main class="exhibit">
+  <div class="stage">
+    <div class="view" id="view" tabindex="0" role="application"></div>
+    <div class="stage-foot"><span data-t="hint">Ziehen dreht die Figur</span><button class="reset" id="reset" type="button" data-t="reset">Ansicht zurücksetzen</button></div>
+  </div>
+  <div class="label">
+    <h1 data-t="title">Fünf gleiche Kanten im Raum</h1>
+    <p id="intro"></p>
+    <noscript><p>Die Zeichnung und die Nachrechnung brauchen JavaScript. Die Seite lädt nichts aus dem Netz. / The drawing and the calculation need JavaScript. The page loads nothing from the network.</p></noscript>
+    <div class="pick-example"><label for="example" data-t="example">Quadrat der Kantenlänge</label><select id="example"></select></div>
+    <div class="checks" id="checks">
+      <section class="check"><h2><button type="button" data-view="points" id="h-points" aria-controls="p-points"></button></h2><div class="panel" id="p-points" role="region" aria-labelledby="h-points"></div></section>
+      <section class="check"><h2><button type="button" data-view="edges" id="h-edges" aria-controls="p-edges"></button></h2><div class="panel" id="p-edges" role="region" aria-labelledby="h-edges"></div></section>
+      <section class="check"><h2><button type="button" data-view="chords" id="h-chords" aria-controls="p-chords"></button></h2><div class="panel" id="p-chords" role="region" aria-labelledby="h-chords"></div></section>
+      <section class="check"><h2><button type="button" data-view="sym" id="h-sym" aria-controls="p-sym"></button></h2><div class="panel" id="p-sym" role="region" aria-labelledby="h-sym"></div></section>
+    </div>
+    <details class="why" id="why"><summary data-t="w0">Warum nicht mit ganzen Zahlen?</summary>
+      <div data-t="w1"><p>Ein Schritt der Länge √22 auf dem ganzzahligen Gitter geht auf zwei Achsen jeweils 3 Einheiten weit und auf der dritten 2. Die Richtung darf jeweils positiv oder negativ sein. Denn 9 + 9 + 4 ist die einzige Möglichkeit, 22 aus drei Quadratzahlen zu bilden.</p><p>Nach fünf Schritten muss man auf jeder Achse wieder bei 0 ankommen. Die Anzahl der Dreien muss dafür auf jeder Achse gerade sein, sonst wäre die Summe ungerade. Also ist die Anzahl der Zweien auf jeder Achse ungerade. Insgesamt gibt es fünf Zweien, eine pro Schritt. Sie verteilen sich als 3, 1 und 1 auf die drei Achsen.</p><p>Auf einer Achse mit nur einer Zwei sind die anderen vier Zahlen Dreien. Mit Plus oder Minus ergeben sie zusammen immer ein Vielfaches von 3. Eine einzelne 2 können sie nicht ausgleichen.</p><p>Halbe Einheiten helfen auch nicht. Zählt man in halben Einheiten, müssen die drei Quadratzahlen zusammen 22 · 4 = 88 ergeben. Quadrate gerader Zahlen sind durch 4 teilbar, Quadrate ungerader Zahlen lassen dabei den Rest 1. Weil 88 durch 4 teilbar ist, müssen alle drei Zahlen gerade sein. Jeder Schritt wäre also doch ganzzahlig.</p><p>Drittel reichen. Das zeigt das Beispiel „22 · Drittelraster“.</p><p>Das Argument für ganze Zahlen stammt aus <a href="https://math.colgate.edu/~integers/a5Proc23/a5Proc23.pdf#page=8" lang="en">Brouwer, Joe und Noble, Satz 4</a>. Auf Seite 14 nennen die Autoren auch das Drittelraster. Die fünf Punkte hier zeigen zusätzlich eine Spiegelung.</p></div>
+    </details>
+  </div>
+</main>
+<div class="more">
+  <h2 data-t="h-why">Worum es geht</h2>
+  <p data-t="why1">Fünf gleich lange Stäbe zu einer Runde zu legen ist leicht. Schwieriger wird es, wenn jede Ecke genau auf Bruchkoordinaten liegen muss. Für welche Kantenlängen ist das möglich?</p>
+  <p id="general"></p>
+  <p data-t="why3">Die Beispiele auf dieser Seite sind einzelne Fälle. Sie machen den Satz anschaulich, sie beweisen ihn nicht. Der allgemeine Beweis steht im <a href="https://isitsolved.com/journal/2612.02140/symmetric-pentagons-and-induced-cycles-in-rational-three">Preprint</a>.</p>
+
+  <h2 data-t="h-mix">Leicht zu verwechseln</h2>
+  <ul>
+    <li data-t="mix1"><strong>Nicht regelmäßig.</strong> Gleich lang sind die fünf Kanten. In einem regelmäßigen Fünfeck wären auch die fünf anderen Verbindungen untereinander gleich lang. Hier sind sie es nicht.</li>
+    <li id="flat"></li>
+    <li id="integral"></li>
+  </ul>
+
+  <h2 data-t="h-how">Wie hier gerechnet wird</h2>
+  <p data-t="how1">Beim Öffnen prüft die Seite alle Beispiele auf diesem Gerät, mit ganzen Zahlen und ohne zu runden. Gerundet sind nur die Zeichnung und Werte nach dem Wort „rund“. Die Zeichnung ist eine Parallelprojektion der Punkte.</p>
+  <p id="all"></p>
+
+  <h2 data-t="h-src">Quellen und Urheber</h2>
+  <ul>
+    <li data-t="src1">Der allgemeine Beweis steht in <a href="https://isitsolved.com/journal/2612.02140/symmetric-pentagons-and-induced-cycles-in-rational-three" lang="en">Symmetric pentagons and induced cycles in rational three-space</a>, einem Preprint vom 31. Dezember 2026 auf Englisch. Die formalen Aussagen sind mit Lean 4 maschinell geprüft. Eine externe Begutachtung wird nicht beansprucht.</li>
+    <li data-t="src2">Die 16 exakten Beispiele stammen aus <a href="https://github.com/JonRad2001/rational-pentagons/blob/8f41c635137b7f8339780b5175a85ea4de44fc74/Examples/pentagons.tsv">pentagons.tsv</a> und sind unverändert in diese Datei übernommen. Das Beispiel „22 · Drittelraster“ ist ein Zusatz und steht dort nicht.</li>
+    <li data-t="src3">Forschungsprojekt von Jonathan Radeck. GPT-6.3 Astra und Claude Opus 5.6 haben den Beweis ausgearbeitet und in Lean formalisiert. Auch diese Seite entstand mit KI-Mitarbeit.</li>
+  </ul>
+</div>
+</div>
+
+<script type="text/tab-separated-values" id="data">t	axis	first step	second step	common denominator	vertices
+22	(2,3,3)	(13/3,-2/3,-5/3)	(2/3,13/3,-5/3)	33	(0,0,0) (13/3,-2/3,-5/3) (5,11/3,-10/3) (199/33,62/33,29/33) (2,3,3)
+58	(0,3,7)	(0,-33/5,19/5)	(-9/5,37/5,0)	145	(0,0,0) (0,-33/5,19/5) (-9/5,4/5,19/5) (0,-624/145,1328/145) (0,3,7)
+70	(3,5,6)	(-5,6,3)	(-3,-5,6)	35	(0,0,0) (-5,6,3) (-8,1,9) (-169/35,44/7,117/35) (3,5,6)
+82	(0,1,9)	(20/3,17/3,7/3)	(-17/3,-20/3,7/3)	123	(0,0,0) (20/3,17/3,7/3) (1,-1,14/3) (20/3,740/123,674/123) (0,1,9)
+142	(5,6,9)	(34/3,-11/3,1/3)	(-1/3,34/3,-11/3)	213	(0,0,0) (34/3,-11/3,1/3) (11,23/3,-10/3) (2914/213,-181/213,971/213) (5,6,9)
+190	(3,9,10)	(-23/3,34/3,-5/3)	(41/3,-5/3,2/3)	285	(0,0,0) (-23/3,34/3,-5/3) (6,29/3,-1) (-1891/285,4112/285,101/57) (3,9,10)
+298	(0,3,17)	(44/3,-11/3,25/3)	(-25/3,-44/3,11/3)	447	(0,0,0) (44/3,-11/3,25/3) (19/3,-55/3,12) (44/3,-1474/447,4660/447) (0,3,17)
+330	(4,5,17)	(20/3,49/3,-13/3)	(-41/3,-8/3,35/3)	495	(0,0,0) (20/3,49/3,-13/3) (-7,41/3,22/3) (4864/495,2008/99,4502/495) (4,5,17)
+358	(3,5,18)	(-2/3,-43/3,37/3)	(-55/3,1/3,14/3)	537	(0,0,0) (-2/3,-43/3,37/3) (-19,-14,17) (-82/537,-7237/537,8279/537) (3,5,18)
+382	(3,7,18)	(-15,11,6)	(-18,-3,7)	191	(0,0,0) (-15,11,6) (-33,8,13) (-2712/191,2458/191,2064/191) (3,7,18)
+478	(1,6,21)	(-19,9,6)	(21,6,1)	239	(0,0,0) (-19,9,6) (2,15,7) (-4463/239,2619/239,3072/239) (1,6,21)
+658	(1,9,24)	(67/3,37/3,8/3)	(-4/3,-65/3,41/3)	987	(0,0,0) (67/3,37/3,8/3) (21,-28/3,49/3) (22438/987,15728/987,12112/987) (1,9,24)
+742	(2,3,27)	(46/3,61/3,29/3)	(53/3,-62/3,5/3)	1113	(0,0,0) (46/3,61/3,29/3) (33,-1/3,34/3) (17176/1113,22796/1113,12244/1113) (2,3,27)
+862	(3,18,23)	(58/3,-55/3,37/3)	(53/3,70/3,-7/3)	1293	(0,0,0) (58/3,-55/3,37/3) (37,5,10) (28772/1293,-1061/1293,44881/1293) (3,18,23)
+1222	(3,22,27)	(103/3,17/3,-10/3)	(-65/3,82/3,-7/3)	1833	(0,0,0) (103/3,17/3,-10/3) (38/3,33,-17/3) (67193/1833,41627/1833,32230/1833) (3,22,27)
+1978	(4,21,39)	(-116/3,65/3,-11/3)	(-25/3,131/3,-4/3)	2967	(0,0,0) (-116/3,65/3,-11/3) (-47,196/3,-5) (-104744/2967,116680/2967,86426/2967) (4,21,39)
+</script>
+<script>
+"use strict";
+(function () {
+  const $ = id => document.getElementById(id);
+
+  /* ---------- Exakte Daten und Prüfungen, nur BigInt ---------- */
+
+  // "13/3" mit Nenner 33 wird 143n. Geht die Division nicht auf, ist die Zeile fehlerhaft.
+  function numerator(text, den) {
+    const [a, b = "1"] = text.split("/");
+    const n = BigInt(a) * den, q = BigInt(b);
+    if (n % q !== 0n) throw new Error("Nenner passt nicht: " + text);
+    return n / q;
+  }
+  const sub = (a, b) => a.map((x, i) => x - b[i]);
+  const add = (a, b) => a.map((x, i) => x + b[i]);
+  const twice = a => a.map(x => 2n * x);
+  const norm = a => a.reduce((s, x) => s + x * x, 0n);
+  const gcd = (a, b) => { a = a < 0n ? -a : a; b = b < 0n ? -b : b; while (b) [a, b] = [b, a % b]; return a; };
+  const det = (a, b, c) => a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0]);
+
+  const EDGES = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 0]];
+  const CHORDS = [[0, 2], [1, 3], [2, 4], [3, 0], [4, 1]];
+
+  function example(squared, denominator, vertices, name) {
+    const t = BigInt(squared), den = BigInt(denominator);
+    const raw = vertices.split(" ").map(v => v.slice(1, -1).split(","));
+    return { t, den, raw, P: raw.map(v => v.map(x => numerator(x, den))), target: t * den * den, name };
+  }
+  // Die veröffentlichte Tabelle, wörtlich.
+  const table = $("data").textContent.trim().split("\n").slice(1).map(line => {
+    const cell = line.trim().split("\t");
+    return example(cell[0], cell[4], cell[5], cell[0] === "22" ? "article" : "");
+  });
+  // Zusatzbeispiel. Es steht nicht in der Tabelle.
+  const extra = example("22", "3", "(0,0,0) (-14/3,1/3,1/3) (-3,1,14/3) (-4/3,16/3,16/3) (2,3,3)", "thirds");
+  const examples = [extra, ...table];
+
+  function verify(ex) {
+    const { P, target } = ex;
+    let pairs = 0, distinct = P.length === 5;
+    for (let a = 0; a < P.length; a++) for (let b = a + 1; b < P.length; b++) {
+      pairs++;
+      if (P[a].every((x, i) => x === P[b][i])) distinct = false;
+    }
+    const measure = ([a, b]) => { const sum = norm(sub(P[b], P[a])); return { a, b, sum, equal: sum === target }; };
+    const edges = EDGES.map(measure), chords = CHORDS.map(measure);
+    // Mittelpunkt M von P1 und P3 mit doppelten Koordinaten, damit alles ganz bleibt.
+    const M2 = add(P[1], P[3]);
+    const symA = norm(sub(P[2], P[0])) === norm(sub(P[2], P[4]));
+    const symB = norm(sub(M2, twice(P[0]))) === norm(sub(M2, twice(P[4])));
+    // P3-P1 = (num/dnm) mal P4-P0, in allen drei Koordinaten verglichen.
+    const u = sub(P[3], P[1]), v = sub(P[4], P[0]), k = v.findIndex(x => x !== 0n);
+    let num = 0n, dnm = 1n;
+    if (k >= 0) { const g = gcd(u[k], v[k]); num = u[k] / g; dnm = v[k] / g; if (dnm < 0n) { num = -num; dnm = -dnm; } }
+    const symC = k >= 0 && num !== 0n && u.every((x, i) => dnm * x === num * v[i]);
+    const volume = det(sub(P[1], P[0]), sub(P[2], P[0]), sub(P[4], P[0]));
+    const ok = { points: distinct && pairs === 10, edges: edges.every(e => e.equal), chords: chords.every(c => !c.equal && c.sum > 0n), sym: symA && symB && symC };
+    return { pairs, edges, chords, M2, symOk: [symA, symB, symC], num, dnm, volume, ok,
+      uneven: chords.some(c => c.sum !== chords[0].sum), all: ok.points && ok.edges && ok.chords && ok.sym };
+  }
+  examples.forEach(ex => { ex.res = verify(ex); });
+
+  /* ---------- Texte ---------- */
+
+  const EN = {
+    title: "Five equal edges in space",
+    hint: "Drag to rotate",
+    reset: "Reset view",
+    example: "Squared edge length",
+    w0: "Why not with whole numbers?",
+    w1: "<p>On the whole-number grid, a step of length √22 goes 3 units along two axes and 2 units along the third. Each direction may be positive or negative. This is because 9 + 9 + 4 is the only way to write 22 as a sum of three squares.</p><p>After five steps you must be back at 0 on every axis. For this, the number of threes on each axis must be even, or the sum would be odd. So the number of twos on each axis is odd. There are five twos in total, one per step. They split as 3, 1 and 1 over the three axes.</p><p>On an axis with a single two, the other four numbers are threes. With plus or minus signs they always add up to a multiple of 3. They cannot cancel a single 2.</p><p>Half units do not help either. Counted in half units, the three squares must add up to 22 · 4 = 88. Squares of even numbers are divisible by 4, and squares of odd numbers leave remainder 1. Since 88 is divisible by 4, all three numbers must be even. Every step would then be a whole-number step after all.</p><p>Thirds are enough. The example “22 · grid of thirds” shows this.</p><p>The integer obstruction is due to <a href=\"https://math.colgate.edu/~integers/a5Proc23/a5Proc23.pdf#page=8\">Brouwer, Joe and Noble, Theorem 4</a>. On page 14 they also note that a grid of thirds suffices. The five points here additionally exhibit a plane of reflection.</p>",
+    "h-why": "What this is about",
+    why1: "Laying five sticks of equal length in a closed loop is easy. It gets harder when every corner must sit exactly on fractional coordinates. For which edge lengths can this be done?",
+    why3: "The examples on this page are single cases. They illustrate the theorem and do not prove it. The general proof is in the <a href=\"https://isitsolved.com/journal/2612.02140/symmetric-pentagons-and-induced-cycles-in-rational-three\">preprint</a>.",
+    "h-mix": "Easy to confuse",
+    mix1: "<strong>Not regular.</strong> The five edges have equal length. In a regular pentagon the five other connections would also equal one another. Here they do not.",
+    "h-how": "How the numbers are checked",
+    how1: "On opening, the page checks every example on this device with whole numbers and no rounding. Only the drawing and values introduced by “about” are rounded. The drawing is a parallel projection of the points.",
+    "h-src": "Sources and credits",
+    src1: "The general proof is in <a href=\"https://isitsolved.com/journal/2612.02140/symmetric-pentagons-and-induced-cycles-in-rational-three\">Symmetric pentagons and induced cycles in rational three-space</a>, a preprint dated 31 December 2026. The formal statements are machine-checked in Lean 4. No external peer review is claimed.",
+    src2: "The 16 exact examples come from <a href=\"https://github.com/JonRad2001/rational-pentagons/blob/8f41c635137b7f8339780b5175a85ea4de44fc74/Examples/pentagons.tsv\">pentagons.tsv</a> and are copied into this file unchanged. The example “22 · grid of thirds” is an addition and is not in that table.",
+    src3: "Research project by Jonathan Radeck. GPT-6.3 Astra and Claude Opus 5.6 developed the proof and formalized it in Lean. This page was also made with AI assistance."
+  };
+  const statics = [...document.querySelectorAll("[data-t]")];
+  const DE = Object.fromEntries(statics.map(el => [el.dataset.t, el.innerHTML]));
+
+  const P = i => `<span class="m nb"><i>P</i><sub>${i}</sub></span>`;
+  const PP = (a, b) => `<span class="m nb"><i>P</i><sub>${a}</sub><i>P</i><sub>${b}</sub></span>`;
+  const M = `<span class="m"><i>M</i></span>`;
+  const n = s => `<span class="m nb">${s}</span>`;
+  const int = x => (x < 0n ? "−" : "") + String(x < 0n ? -x : x).replace(/\B(?=(\d{3})+$)/g, "\u202f");
+  const plain = x => String(x).replace("-", "−");
+  const root = t => n("√" + t);
+
+  const L = {
+    de: {
+      doc: "Fünf gleiche Kanten im Raum", other: "English", otherLang: "en",
+      dec: (x, k = 3) => x.toFixed(k).replace(".", ","),
+      view: "Räumliche Zeichnung des Fünfecks. Pfeiltasten drehen die Figur, die Taste Pos 1 setzt die Ansicht zurück.",
+      names: { thirds: " · Drittelraster", article: " · im Artikel", "": "" }, groups: ["Zusatzbeispiel", "Aus der veröffentlichten Tabelle"],
+      option: ex => `${ex.t}${L.de.names[ex.name]}, Nenner ${ex.den}`,
+      intro: ex => `Fünf Punkte, zu einer Runde verbunden. Jede Kante ist genau ${root(ex.t)} lang, und jede Koordinate ist ein Bruch oder eine ganze Zahl. Im Bild wirken die Kanten verschieden lang, weil sie unterschiedlich schräg im Raum stehen.`,
+      heads: { points: "Fünf verschiedene Punkte", edges: "Fünf gleich lange Kanten", chords: "Keine andere Verbindung hat diese Länge", sym: "Symmetrisch zu einer Ebene" },
+      passed: "bestanden", failed: "nicht bestanden",
+      points: ex => `Die Tabelle zeigt alle Koordinaten mal ${n(int(ex.den))}. So bleiben ganze Zahlen übrig.`,
+      pointsAfter: (ex, r) => r.ok.points ? `Alle ${r.pairs} Paare sind verglichen. Je zwei Punkte unterscheiden sich in mindestens einer Koordinate.` : `Mindestens zwei Punkte sind gleich.`,
+      point: "Als Brüche",
+      edges: ex => `Zuerst werden alle Koordinaten mit ${n(int(ex.den))} malgenommen. So entstehen ganze Zahlen, und jede Kante wird ${n(int(ex.den))}-mal so lang. Das Quadrat dieser Länge muss ${n(`${ex.t} · ${int(ex.den)}² = ${int(ex.target)}`)} sein. Geteilt durch ${n(`${int(ex.den)}²`)} ergibt es wieder ${n(ex.t)}, das Quadrat der wirklichen Kantenlänge.`,
+      chords: ex => `Fünf Punkte haben zehn Verbindungen. Fünf davon sind die Kanten. Für die übrigen fünf darf nicht ${n(int(ex.target))} herauskommen. In der Fachsprache heißt die Runde dann induziert.`,
+      seen: "Im Bild", exact: "Exakt",
+      key: "Dunkel ist die Länge im Bild, hell die wirkliche Länge.",
+      edge: "Kante", chord: "Verbindung", square: "Quadrat", sum: "Summe", should: "Soll", edgeValue: "Kante",
+      edgeOk: (ex, len) => `Gleich. ${n(int(ex.target))} geteilt durch ${n(`${int(ex.den)}²`)} ist ${n(ex.t)}. Diese Kante ist also genau ${root(ex.t)} lang, rund ${n(len)}.`,
+      edgeBad: "Nicht gleich. Diese Prüfung ist nicht bestanden.",
+      chordOk: (ex, len, rel) => `Verschieden. Diese Verbindung ist rund ${n(len)} lang, also ${rel > 0 ? "länger" : "kürzer"} als eine Kante.`,
+      chordBad: "Gleich wie eine Kante. Diese Prüfung ist nicht bestanden.",
+      sym: () => `Die Ebene steht senkrecht auf der Kante ${PP(0, 4)} und geht durch deren Mitte. Auf ihr liegen genau die Punkte, die von ${P(0)} und ${P(4)} gleich weit entfernt sind.`,
+      symRows: [`${P(2)} liegt auf der Ebene`, `Die Mitte ${M} von ${P(1)} und ${P(3)} liegt auf der Ebene`, `${PP(1, 3)} ist außerdem parallel zu ${PP(0, 4)}`],
+      symAOk: `Beide Summen sind gleich. ${P(2)} ist von ${P(0)} und ${P(4)} gleich weit entfernt.`,
+      symBNote: `${n("2<i>M</i>")} ist ${n("<i>P</i><sub>1</sub> + <i>P</i><sub>3</sub>")}. Mit doppelten Koordinaten entstehen keine halben Zahlen.`,
+      symBOk: `Beide Summen sind gleich. ${M} ist von ${P(0)} und ${P(4)} gleich weit entfernt.`,
+      symCOk: (a, b) => `In jeder Zeile stehen gleiche Zahlen. ${n(`<i>P</i><sub>3</sub> − <i>P</i><sub>1</sub>`)} ist also ${n(`${a}/${b}`)} mal ${n(`<i>P</i><sub>4</sub> − <i>P</i><sub>0</sub>`)}.`,
+      symBad: "Nicht gleich. Diese Prüfung ist nicht bestanden.",
+      symAfter: `Die ersten beiden Bedingungen sind die Definition von „symmetrisch“ im Beweis. Zusammen mit der dritten folgt, dass die Spiegelung an der Ebene ${P(0)} mit ${P(4)} und ${P(1)} mit ${P(3)} vertauscht.`,
+      general: ex => `Der allgemeine Beweis zeigt, dass es zu jeder positiven ungeraden Zahl ${n("<i>m</i>")} eine solche symmetrische Runde mit der Kantenlänge ${n("√(2<i>m</i>)")} gibt. Das sind unendlich viele Längen, nämlich ${root(2)}, ${root(6)}, ${root(10)}, ${root(14)} und so weiter. Das gewählte Beispiel ${root(ex.t)} gehört zu ${n(`<i>m</i> = ${ex.t / 2n}`)}.`,
+      flat: (ex, r) => `<strong>Nicht flach.</strong> Die fünf Punkte liegen nicht alle in einer Ebene. Die Seite prüft das für jedes Beispiel mit einer Determinante. Sie wäre bei einer flachen Figur null. Hier ist sie ${n(int(r.volume))}, gerechnet mit den ganzzahligen Koordinaten.`,
+      integral: ex => `<strong>Nicht ganzzahlig.</strong> Mal ${n(int(ex.den))} werden alle Koordinaten ganze Zahlen. Dabei werden aber auch die Kanten ${n(int(ex.den))}-mal so lang. ${ex.t === 22n ? `Bei der Kantenlänge ${root(22)} selbst geht es mit ganzen Zahlen nicht.` : `Ob es bei der Kantenlänge ${root(ex.t)} auch mit ganzen Zahlen geht, ist eine andere Frage. Davon handelt der allgemeine Beweis nicht.`}`,
+      all: (a, b) => `<strong>${a} von ${b} Beispielen bestehen alle Prüfungen.</strong> Geprüft sind die ${b - 1} aus der Tabelle und ein Zusatzbeispiel.`
+    },
+    en: {
+      doc: "Five equal edges in space", other: "Deutsch", otherLang: "de",
+      dec: (x, k = 3) => x.toFixed(k),
+      view: "Spatial drawing of the pentagon. Arrow keys rotate the figure, the Home key resets the view.",
+      names: { thirds: " · grid of thirds", article: " · in the paper", "": "" }, groups: ["Additional example", "From the published table"],
+      option: ex => `${ex.t}${L.en.names[ex.name]}, denominator ${ex.den}`,
+      intro: ex => `Five points joined in a closed loop. Every edge is exactly ${root(ex.t)} long, and every coordinate is a fraction or a whole number. In the picture the edges look unequal because they are tilted by different amounts in space.`,
+      heads: { points: "Five distinct points", edges: "Five equal edges", chords: "No other connection has this length", sym: "Symmetric about a plane" },
+      passed: "passed", failed: "failed",
+      points: ex => `The table shows every coordinate times ${n(int(ex.den))}, which leaves whole numbers.`,
+      pointsAfter: (ex, r) => r.ok.points ? `All ${r.pairs} pairs have been compared. Any two points differ in at least one coordinate.` : `At least two points coincide.`,
+      point: "As fractions",
+      edges: ex => `First, all coordinates are multiplied by ${n(int(ex.den))}. This gives whole numbers and makes every edge ${n(int(ex.den))} times as long. The square of that length must be ${n(`${ex.t} · ${int(ex.den)}² = ${int(ex.target)}`)}. Divided by ${n(`${int(ex.den)}²`)} it gives ${n(ex.t)} again, the square of the true edge length.`,
+      chords: ex => `Five points have ten connections. Five of them are the edges. The other five must not give ${n(int(ex.target))}. The loop then has no chord and is called an induced five-cycle.`,
+      seen: "In the picture", exact: "Exact",
+      key: "Dark is the length in the picture, light is the true length.",
+      edge: "Edge", chord: "Connection", square: "square", sum: "Sum", should: "Required", edgeValue: "Edge",
+      edgeOk: (ex, len) => `Equal. ${n(int(ex.target))} divided by ${n(`${int(ex.den)}²`)} is ${n(ex.t)}. So this edge is exactly ${root(ex.t)} long, about ${n(len)}.`,
+      edgeBad: "Not equal. This check has failed.",
+      chordOk: (ex, len, rel) => `Different. This connection is about ${n(len)} long, so it is ${rel > 0 ? "longer" : "shorter"} than an edge.`,
+      chordBad: "Same as an edge. This check has failed.",
+      sym: () => `The plane is perpendicular to the edge ${PP(0, 4)} and passes through its midpoint. It consists of exactly the points equally far from ${P(0)} and ${P(4)}.`,
+      symRows: [`${P(2)} lies in the plane`, `The midpoint ${M} of ${P(1)} and ${P(3)} lies in the plane`, `${PP(1, 3)} is also parallel to ${PP(0, 4)}`],
+      symAOk: `Both sums are equal. ${P(2)} is equally far from ${P(0)} and ${P(4)}.`,
+      symBNote: `${n("2<i>M</i>")} is ${n("<i>P</i><sub>1</sub> + <i>P</i><sub>3</sub>")}. Doubling the coordinates avoids halves.`,
+      symBOk: `Both sums are equal. ${M} is equally far from ${P(0)} and ${P(4)}.`,
+      symCOk: (a, b) => `Each row shows two equal numbers. So ${n(`<i>P</i><sub>3</sub> − <i>P</i><sub>1</sub>`)} is ${n(`${a}/${b}`)} times ${n(`<i>P</i><sub>4</sub> − <i>P</i><sub>0</sub>`)}.`,
+      symBad: "Not equal. This check has failed.",
+      symAfter: `The first two conditions are the definition of “symmetric” used in the proof. With the third, reflection in the plane swaps ${P(0)} with ${P(4)} and ${P(1)} with ${P(3)}.`,
+      general: ex => `The general proof shows that for every positive odd integer ${n("<i>m</i>")} there is a symmetric loop of this kind in ${n("ℚ³")} with edge length ${n("√(2<i>m</i>)")}. That covers infinitely many lengths, namely ${root(2)}, ${root(6)}, ${root(10)}, ${root(14)} and so on. The chosen example ${root(ex.t)} belongs to ${n(`<i>m</i> = ${ex.t / 2n}`)}.`,
+      flat: (ex, r) => `<strong>Not flat.</strong> The five points do not all lie in one plane. The page checks this for each example with a determinant, which would be zero for a flat figure. Here it is ${n(int(r.volume))}, computed in the whole-number coordinates.`,
+      integral: ex => `<strong>Not integral.</strong> Multiplying by ${n(int(ex.den))} makes every coordinate a whole number, but it also makes the edges ${n(int(ex.den))} times as long. ${ex.t === 22n ? `At edge length ${root(22)} itself, whole numbers do not work.` : `Whether whole-number coordinates also allow edge length ${root(ex.t)} is a different question, which the general proof does not address.`}`,
+      all: (a, b) => `<strong>${a} of ${b} examples pass every check.</strong> The check covers the ${b - 1} in the table and one additional example.`
+    }
+  };
+
+  /* ---------- Zustand ---------- */
+
+  const VIEWS = ["points", "edges", "chords", "sym"];
+  const state = { lang: /^#en\b/i.test(location.hash) ? "en" : "de", ex: 0, view: "edges", pick: { points: 1, edges: 1, chords: 0, sym: 0 }, R: null };
+  const cur = () => examples[state.ex];
+  const T = () => L[state.lang];
+
+  /* ---------- Zeichnung, gerundete Zahlen ---------- */
+
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const minus = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const scale = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
+  const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
+  const unit = a => scale(a, 1 / Math.hypot(...a));
+  const crossF = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const apply = (R, v) => [dot(R[0], v), dot(R[1], v), dot(R[2], v)];
+  const mul = (A, B) => A.map(r => [0, 1, 2].map(j => r[0] * B[0][j] + r[1] * B[1][j] + r[2] * B[2][j]));
+  const rotX = a => [[1, 0, 0], [0, Math.cos(a), -Math.sin(a)], [0, Math.sin(a), Math.cos(a)]];
+  const rotY = a => [[Math.cos(a), 0, Math.sin(a)], [0, 1, 0], [-Math.sin(a), 0, Math.cos(a)]];
+
+  // Aufstellung: P0P4 liegt waagerecht, P2 steht oben, die Symmetrieebene ist x = 0. Das ist nur eine Drehung und Verschiebung.
+  function stand(ex) {
+    const d = Number(ex.den), p = ex.P.map(v => v.map(x => Number(x) / d)), m = mid(p[0], p[4]);
+    const X = unit(minus(p[4], p[0])), up = minus(p[2], m), Y = unit(minus(up, scale(X, dot(up, X)))), Z = crossF(X, Y);
+    const q = p.map(v => { const w = minus(v, m); return [dot(w, X), dot(w, Y), dot(w, Z)]; });
+    let c = q.reduce((s, v) => [s[0] + v[0] / 5, s[1] + v[1] / 5, s[2] + v[2] / 5], [0, 0, 0]);
+    for (let i = 1; i < 400; i++) {
+      let far = q[0]; for (const v of q) if (Math.hypot(...minus(v, c)) > Math.hypot(...minus(far, c))) far = v;
+      const w = minus(far, c); c = [c[0] + w[0] / (i + 1), c[1] + w[1] / (i + 1), c[2] + w[2] / (i + 1)];
+    }
+    const radius = Math.max(...q.map(v => Math.hypot(...minus(v, c))));
+    const range = i => [Math.min(...q.map(v => v[i])), Math.max(...q.map(v => v[i]))];
+    const floor = range(1)[0] - radius * .16;
+    const disc = Math.max(...q.map(v => Math.hypot(v[0] - c[0], v[2] - c[2]))) + radius * .14;
+    return { q, c, radius, floor, disc, y: range(1), z: range(2), len: Math.sqrt(Number(ex.t)) };
+  }
+
+  function segDist(p, a, b) {
+    const vx = b[0] - a[0], vy = b[1] - a[1], l = vx * vx + vy * vy;
+    const s = l ? Math.max(0, Math.min(1, ((p[0] - a[0]) * vx + (p[1] - a[1]) * vy) / l)) : 0;
+    return Math.hypot(p[0] - a[0] - s * vx, p[1] - a[1] - s * vy);
+  }
+
+  // Gute Ansicht: die leicht erhöhte Blickrichtung, bei der Ecken und Kanten am weitesten auseinander liegen.
+  function goodView(g) {
+    let best = null, score = -1;
+    for (let yaw = -65; yaw <= 65; yaw += 5) for (let pitch = 16; pitch <= 36; pitch += 4) {
+      if (Math.abs(yaw) < 20) continue;
+      const R = mul(rotX(pitch * Math.PI / 180), rotY(yaw * Math.PI / 180)), s = g.q.map(v => apply(R, v)), foot = g.q.map(v => apply(R, [v[0], g.floor, v[2]]));
+      let gap = Infinity;
+      for (let i = 0; i < 5; i++) {
+        for (let j = i + 1; j < 5; j++) gap = Math.min(gap, Math.hypot(s[i][0] - s[j][0], s[i][1] - s[j][1]), 2.5 * Math.hypot(foot[i][0] - foot[j][0], foot[i][1] - foot[j][1]));
+        for (const [a, b] of EDGES) if (a !== i && b !== i) gap = Math.min(gap, 1.4 * segDist(s[i], s[a], s[b]));
+      }
+      const long = EDGES.map(([a, b]) => Math.hypot(s[a][0] - s[b][0], s[a][1] - s[b][1]) / g.len);
+      gap *= .25 + Math.max(...long) - Math.min(...long);   // verschiedene Bildlängen zeigen
+      if (gap > score) { score = gap; best = R; }
+    }
+    // Senkrecht mittig, Standfläche mitgezählt
+    const rim = g.disc * Math.hypot(best[1][0], best[1][2]), base = dot(best[1], [0, g.floor - g.c[1], 0]);
+    const ys = g.q.map(v => dot(best[1], minus(v, g.c))), hi = Math.max(...ys), lo = Math.min(...ys, base - rim);
+    g.lift = Math.max(-.1, Math.min(.1, -(hi + lo) / 2 / g.radius, 1 - hi / g.radius));
+    return best;
+  }
+  examples.forEach(ex => { ex.g = stand(ex); ex.good = goodView(ex.g); });
+
+  const view = $("view");
+  let shown = [];   // Bildpunkte der letzten Zeichnung, für das Antippen
+
+  const mix = (a, b, k) => "rgb(" + [0, 1, 2].map(i => Math.round(a[i] + (b[i] - a[i]) * k)).join() + ")";
+  const FAR = { edge: [112, 146, 165], chord: [146, 163, 173], pick: [203, 84, 128] };
+  const NEAR = { edge: [23, 72, 98], chord: [70, 96, 114], pick: [176, 20, 74] };
+  const f1 = x => x.toFixed(1);
+
+  function draw() {
+    const W = view.clientWidth, H = view.clientHeight;
+    if (!W || !H) return;
+    const { q, c, radius, floor, disc, y, z } = cur().g, R = state.R, V = state.view, pick = state.pick[V];
+    const foot = 44, k = Math.min((W - 72) / 2 / radius, (W - 24) / 2 / disc, (H - foot - 54) / 2 / radius), cx = W / 2, cy = (H - foot + 26) / 2 - k * radius * cur().g.lift;
+    const at = v => { const w = apply(R, minus(v, c)); return [cx + k * w[0], cy - k * w[1], w[2] / radius]; };
+    const s = q.map(at);
+    shown = s;
+    const deep = s.map(v => v[2]), back = Math.min(...deep), span = Math.max(.7, Math.max(...deep) - back);
+    const near = d => Math.max(0, Math.min(1, (d - back) / span)), unitPx = Math.max(.75, Math.min(1.35, k * radius / 210));
+    const items = [], defs = [], sticks = [], joint = new Map(), plane = V === "sym";
+    const side = v => !plane || Math.abs(v[0]) < 1e-6 * radius ? 0 : Math.sign(v[0] * R[2][0]);
+
+    function stick(a3, b3, kind, w0, w1, dash) {
+      const a = at(a3), b = at(b3), dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l;
+      const zMid = (a[2] + b[2]) / 2, key = 10 * side(mid(a3, b3)) + zMid;
+      for (const end of [a3, b3]) joint.set(end, Math.max(key, joint.has(end) ? joint.get(end) : key));   // Kugel später über ihre Kanten legen
+      if (dash) {
+        items.push([key, `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" stroke="${mix(FAR[kind], NEAR[kind], near(zMid))}" stroke-width="${f1(w0 * unitPx)}" stroke-dasharray="7 6"/>`]);
+        sticks.push({ a, b, key, w: 2 });
+        return;
+      }
+      const id = "g" + defs.length, wa = (w0 + (w1 - w0) * near(a[2])) * unitPx / 2, wb = (w0 + (w1 - w0) * near(b[2])) * unitPx / 2;
+      const poly = (from, to, extra) => { const pa = [a[0] + dx * from, a[1] + dy * from], pb = [a[0] + dx * to, a[1] + dy * to], u = wa + (wb - wa) * from + extra, v = wa + (wb - wa) * to + extra;
+        return `M${f1(pa[0] + nx * u)} ${f1(pa[1] + ny * u)}L${f1(pb[0] + nx * v)} ${f1(pb[1] + ny * v)}L${f1(pb[0] - nx * v)} ${f1(pb[1] - ny * v)}L${f1(pa[0] - nx * u)} ${f1(pa[1] - ny * u)}Z`; };
+      defs.push(`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0] + .1)}" y2="${f1(b[1])}"><stop stop-color="${mix(FAR[kind], NEAR[kind], near(a[2]))}"/><stop offset="1" stop-color="${mix(FAR[kind], NEAR[kind], near(b[2]))}"/></linearGradient>`);
+      const item = [key, `<path d="${poly(0, 1, 0)}" fill="url(#${id})"/>`];
+      items.push(item); sticks.push({ a, b, key, w: wa + wb, item, poly, l });
+    }
+    function ball(v, size, kind) {
+      const p = at(v);
+      items.push([Math.max(10 * side(v) + p[2], joint.has(v) ? joint.get(v) : -99) + .001, `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${f1((size + 3 * near(p[2])) * unitPx)}" fill="${mix(FAR[kind], NEAR[kind], near(p[2]))}"/>`]);
+    }
+
+    const m04 = mid(q[0], q[4]), m13 = mid(q[1], q[3]), hot = new Set();
+    EDGES.forEach(([a, b], i) => {
+      const on = (V === "edges" && pick === i) || (V === "sym" && pick === 2 && i === 4);
+      if (on) { hot.add(a); hot.add(b); }
+      const args = on ? ["pick", 5, 11] : ["edge", 3, 9];
+      if (plane && i === 4) { stick(q[4], m04, ...args); stick(m04, q[0], ...args); }
+      else stick(q[a], q[b], ...args);
+    });
+    if (V === "points") hot.add(pick);
+    if (V === "chords") CHORDS.forEach(([a, b], i) => {
+      if (pick === i) { hot.add(a); hot.add(b); stick(q[a], q[b], "pick", 4, 7); } else stick(q[a], q[b], "chord", 1.6, 1.6, true);
+    });
+    if (plane) {
+      const pad = radius * .08, corners = [[0, y[0] - pad, z[0] - pad], [0, y[1] + pad, z[0] - pad], [0, y[1] + pad, z[1] + pad], [0, y[0] - pad, z[1] + pad]].map(at);
+      items.push([0, `<path d="M${corners.map(p => f1(p[0]) + " " + f1(p[1])).join("L")}Z" fill="#096e67" fill-opacity=".17" stroke="#096e67" stroke-opacity=".6" stroke-width="1.2"/>`]);
+      if (pick === 0) { hot.add(2); stick(q[2], q[0], "pick", 3, 5); stick(q[2], q[4], "pick", 3, 5); }
+      if (pick === 1) { stick(q[1], m13, "chord", 1.6, 1.6, true); stick(m13, q[3], "chord", 1.6, 1.6, true); stick(m13, q[0], "pick", 3, 5); stick(m13, q[4], "pick", 3, 5); ball(m13, 4, "pick"); }
+      if (pick === 2) { stick(q[1], m13, "pick", 3, 5); stick(m13, q[3], "pick", 3, 5); hot.add(1); hot.add(3); }
+    }
+    q.forEach((v, i) => ball(v, 5, hot.has(i) ? "pick" : "edge"));
+
+    // Standfläche und Schatten
+    const ring = []; for (let i = 0; i < 72; i++) { const a = i * Math.PI / 36; ring.push(at([c[0] + disc * Math.cos(a), floor, c[2] + disc * Math.sin(a)])); }
+    const outline = pts => "M" + pts.map(p => f1(p[0]) + " " + f1(p[1])).join("L") + "Z";
+    const above = R[2][1] >= 0;
+    const onDisc = (x, y) => above && ring.reduce((inside, p, i) => { const o = ring[(i + 71) % 72]; return (p[1] > y) !== (o[1] > y) && x < (o[0] - p[0]) * (y - p[1]) / (o[1] - p[1]) + p[0] ? !inside : inside; }, false);
+
+    // Kreuzen sich zwei Kanten im Bild, lässt die nähere eine kleine Lücke in der ferneren.
+    for (const n of sticks) for (const o of sticks) {
+      if (!n.poly || o.key >= n.key) continue;
+      const nx = n.b[0] - n.a[0], ny = n.b[1] - n.a[1], ox = o.b[0] - o.a[0], oy = o.b[1] - o.a[1], cr = nx * oy - ny * ox;
+      if (Math.abs(cr) < 1e-6) continue;
+      const ex = o.a[0] - n.a[0], ey = o.a[1] - n.a[1], tn = (ex * oy - ey * ox) / cr, to = (ex * ny - ey * nx) / cr;
+      if (tn < .03 || tn > .97 || to < .03 || to > .97) continue;
+      const half = Math.min((o.w / 2 + 5) / (Math.abs(cr) / n.l / Math.hypot(ox, oy)), 40) / n.l;
+      n.item[1] = `<path d="${n.poly(Math.max(.02, tn - half), Math.min(.98, tn + half), 3)}" fill="${onDisc(n.a[0] + nx * tn, n.a[1] + ny * tn) ? "#f1f5f6" : "#e3eaed"}"/>` + n.item[1];
+    }
+    items.sort((a, b) => a[0] - b[0]);
+    const ground = `<g opacity="${above ? 1 : .3}"><path d="${outline(ring)}" fill="#f1f5f6"/><path d="${outline(q.map(v => at([v[0], floor, v[2]])))}" fill="none" stroke="#152838" stroke-opacity=".13" stroke-width="${f1(6 * unitPx)}" stroke-linejoin="round"/>${q.map((v, i) => { const u = at([v[0], floor, v[2]]); return `<line x1="${f1(s[i][0])}" y1="${f1(s[i][1])}" x2="${f1(u[0])}" y2="${f1(u[1])}" stroke="#8ea3ae" stroke-width="1"/>`; }).join("")}</g>`;
+
+    // Beschriftung: von den anderen Ecken weg
+    const size = Math.round(19 * Math.max(.9, Math.min(1.25, unitPx)));
+    const put = (x, yy, html, color) => `<text x="${f1(Math.max(16, Math.min(W - 16, x)))}" y="${f1(Math.max(size * .7, Math.min(H - size * .7, yy)) + size * .33)}" text-anchor="middle" font-size="${size}"${color ? ` style="fill:${color}"` : ""}>${html}</text>`;
+    const spots = s.map((p, i) => {
+      let dx = 0, dy = 0, l;
+      s.forEach((v, j) => { if (j === i) return; const d = Math.hypot(v[0] - p[0], v[1] - p[1]) || 1, share = EDGES.some(e => e.includes(i) && e.includes(j)) ? 1 : .8; dx -= (v[0] - p[0]) / d * share; dy -= (v[1] - p[1]) / d * share; });
+      l = Math.hypot(dx, dy);
+      if (l < .15) { dx = p[0] - cx; dy = p[1] - cy; l = Math.hypot(dx, dy) || 1; }
+      const far = 14 * unitPx + size * .62;
+      return [p[0] + dx / l * far, p[1] + dy / l * far];
+    });
+    const push = (a, b, min, share) => { let dx = a[0] - b[0], dy = a[1] - b[1], l = Math.hypot(dx, dy); if (l >= min) return; if (l < .01) { dx = 1; dy = 0; l = 1; }
+      const m = min - l; a[0] += dx / l * m * share; a[1] += dy / l * m * share; if (share < 1) { b[0] -= dx / l * m * share; b[1] -= dy / l * m * share; } };
+    for (let round = 0; round < 12; round++) for (let i = 0; i < 5; i++) {
+      for (let j = i + 1; j < 5; j++) push(spots[i], spots[j], size * 1.5, .5);
+      for (const v of s) push(spots[i], v, size * .7 + 10 * unitPx, 1);
+    }
+    const letters = spots.map((v, i) => {
+      return put(v[0], v[1], `<tspan font-style="italic">P</tspan><tspan dy="${f1(size * .22)}" font-size="${f1(size * .7)}">${i}</tspan>`, hot.has(i) ? "#b0144a" : "");
+    });
+    if (plane && pick === 1) { const p = at(m13); let spot = p, free = -1;
+      for (let i = 0; i < 12; i++) { const c = [p[0] + size * 1.2 * Math.cos(i * Math.PI / 6), p[1] + size * 1.2 * Math.sin(i * Math.PI / 6)], d = Math.min(...sticks.map(o => segDist(c, o.a, o.b)), ...spots.map(v => Math.hypot(v[0] - c[0], v[1] - c[1]) - size * .6)); if (d > free + .5) { free = d; spot = c; } }
+      letters.push(put(spot[0], spot[1], `<tspan font-style="italic">M</tspan>`, "#b0144a")); }
+    if (V === "edges") {
+      const [a, b] = EDGES[pick], p = s[a], r = s[b], l = Math.hypot(r[0] - p[0], r[1] - p[1]);
+      if (l > size * 3.2) {
+        const g = s.reduce((t, v) => [t[0] + v[0] / 5, t[1] + v[1] / 5], [0, 0]), mx = (p[0] + r[0]) / 2, my = (p[1] + r[1]) / 2;
+        let nx = -(r[1] - p[1]) / l, ny = (r[0] - p[0]) / l; if (nx * (mx - g[0]) + ny * (my - g[1]) < 0) { nx = -nx; ny = -ny; }
+        const wide = size * (.3 * (1 + String(cur().t).length)), off = 9 * unitPx + Math.abs(nx) * wide + Math.abs(ny) * size * .55;
+        letters.push(put(mx + nx * off, my + ny * off, "√" + cur().t, "#b0144a"));
+      }
+    }
+    view.innerHTML = `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs>${defs.join("")}</defs>${above ? ground : ""}${items.map(i => i[1]).join("")}${above ? "" : ground}${letters.join("")}</svg>`;
+
+    // Balken: Länge im Bild gegen wirkliche Länge
+    if (V === "edges" || V === "chords") document.querySelectorAll("#p-" + V + " .bar").forEach((bar, i) => {
+      const [a, b] = (V === "edges" ? EDGES : CHORDS)[i], real = Math.hypot(...minus(q[a], q[b])), seen = Math.hypot(s[a][0] - s[b][0], s[a][1] - s[b][1]) / k;
+      const longest = V === "edges" ? cur().g.len : Math.max(...CHORDS.map(([u, w]) => Math.hypot(...minus(q[u], q[w]))));
+      bar.children[0].style.width = 100 * real / longest + "%";
+      bar.children[1].style.width = 100 * seen / longest + "%";
+    });
+  }
+
+  function turn(dx, dy) {
+    const l = Math.hypot(dx, dy); if (!l) return;
+    const a = l / (Math.min(view.clientWidth, view.clientHeight) * .45), x = dy / l, y = dx / l, co = Math.cos(a), si = Math.sin(a), t = 1 - co;
+    state.R = mul([[t * x * x + co, t * x * y, si * y], [t * x * y, t * y * y + co, -si * x], [-si * y, si * x, co]], state.R);
+    draw();
+  }
+  function reset() { state.R = cur().good; draw(); }
+
+  /* ---------- Rechnungen ---------- */
+
+  const mark = ok => ok
+    ? `<svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 11.8 9 17 18.5 5.5" fill="none" stroke="#096e67" stroke-width="2.6"/></svg>`
+    : `<svg viewBox="0 0 22 22" aria-hidden="true"><path d="M5 5 17 17M17 5 5 17" fill="none" stroke="#b0144a" stroke-width="2.6"/></svg>`;
+  const verdict = (ok, good, bad) => `<p class="verdict${ok ? "" : " fail"}">${ok ? good : bad}</p>`;
+  const length = (sum, ex, k) => Math.sqrt(Number(sum)) / Number(ex.den) / (k || 1);
+
+  // Tabelle: zwei Punkte, Differenz, Quadrat, Summe
+  function squares(A, B, nameA, nameB, last) {
+    const diff = sub(A, B), rows = diff.map((d, i) => `<tr><th scope="row"><i>${"xyz"[i]}</i></th><td>${int(A[i])}</td><td>${int(B[i])}</td><td>${int(d)}</td><td>${int(d * d)}</td></tr>`).join("");
+    const longest = Math.max(...[...A, ...B, ...diff].map(x => int(x).length));
+    return `<table${longest > 7 ? ' class="wide"' : ""}><thead><tr><th></th><th scope="col">${nameA}</th><th scope="col">${nameB}</th><th scope="col">${nameA} − ${nameB}</th><th scope="col" class="t">${T().square}</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><th colspan="3">${T().sum}</th><td colspan="2">${int(norm(diff))}</td></tr>${last || ""}</tfoot></table>`;
+  }
+  const p = i => `<i>P</i><sub>${i}</sub>`;
+
+  const PANEL = {
+    points(ex, r, t) {
+      const i = state.pick.points;
+      return `<p>${t.points(ex)}</p><div class="head cols-pt num"><span></span><span class="r"><i>x</i></span><span class="r"><i>y</i></span><span class="r"><i>z</i></span></div>
+        <ul class="rows">${ex.P.map((v, j) => row(j, i, "cols-pt", `${P(j)}${v.map(x => `<span class="num r">${int(x)}</span>`).join("")}`)).join("")}</ul>
+        <div class="calc"><h3>${t.point}</h3><p class="m">${p(i)} = (${ex.raw[i].map(plain).join(" , ")})</p>${verdict(r.ok.points, t.pointsAfter(ex, r), t.pointsAfter(ex, r))}</div>`;
+    },
+    edges(ex, r, t) { return measured(ex, r.edges, t, "edges"); },
+    chords(ex, r, t) { return measured(ex, r.chords, t, "chords"); },
+    sym(ex, r, t) {
+      const i = state.pick.sym, Q = ex.P;
+      let body;
+      if (i === 0) body = squares(Q[2], Q[0], p(2), p(0)) + squares(Q[2], Q[4], p(2), p(4)) + verdict(r.symOk[0], t.symAOk, t.symBad);
+      else if (i === 1) body = `<p>${t.symBNote}</p>` + squares(r.M2, twice(Q[0]), "2<i>M</i>", "2" + p(0)) + squares(r.M2, twice(Q[4]), "2<i>M</i>", "2" + p(4)) + verdict(r.symOk[1], t.symBOk, t.symBad);
+      else {
+        const u = sub(Q[3], Q[1]), v = sub(Q[4], Q[0]);
+        body = `<table><thead><tr><th></th><th scope="col">${int(r.dnm)} · (${p(3)} − ${p(1)})</th><th scope="col">${int(r.num)} · (${p(4)} − ${p(0)})</th></tr></thead><tbody>${u.map((x, j) => `<tr><th scope="row"><i>${"xyz"[j]}</i></th><td>${int(r.dnm * x)}</td><td>${int(r.num * v[j])}</td></tr>`).join("")}</tbody></table>` + verdict(r.symOk[2], t.symCOk(int(r.num), int(r.dnm)), t.symBad);
+      }
+      return `<p>${t.sym()}</p><ul class="rows">${t.symRows.map((x, j) => row(j, i, "cols-text", `<span>${x}</span>`)).join("")}</ul><div class="calc">${body}</div><p class="after">${r.ok.sym ? t.symAfter : ""}</p>`;
+    }
+  };
+  const row = (j, i, cls, html) => `<li><button type="button" class="${cls}" data-pick="${j}" aria-pressed="${j === i}">${html}</button></li>`;
+
+  function measured(ex, list, t, which) {
+    const i = state.pick[which], e = list[i], isEdge = which === "edges", len = t.dec(length(e.sum, ex));
+    const last = `<tr><th colspan="3">${isEdge ? t.should : t.edgeValue} <span class="m">${ex.t} · ${int(ex.den)}²</span></th><td colspan="2">${int(ex.target)}</td></tr>`;
+    const wide = `style="--n:${Math.max(4, Math.max(...list.map(x => int(x.sum).length)) * .59).toFixed(1)}rem"`;
+    return `<p>${t[which](ex)}</p><div ${wide}><div class="head cols-bar"><span></span><span>${t.seen}</span><span class="r">${t.exact}</span></div>
+      <ul class="rows">${list.map((x, j) => row(j, i, "cols-bar", `${PP(x.a, x.b)}<span class="bar" aria-hidden="true"><b></b><b></b></span><span class="num r">${int(x.sum)}</span>`)).join("")}</ul>
+      <p class="key">${t.key}</p></div>
+      <div class="calc"><h3>${isEdge ? t.edge : t.chord} ${PP(e.a, e.b)}</h3>${squares(ex.P[e.b], ex.P[e.a], p(e.b), p(e.a), last)}${isEdge ? verdict(e.equal, t.edgeOk(ex, len), t.edgeBad) : verdict(!e.equal && e.sum > 0n, t.chordOk(ex, len, e.sum > ex.target ? 1 : -1), t.chordBad)}</div>`;
+  }
+
+  function panels() {
+    const ex = cur(), t = T();
+    for (const v of VIEWS) {
+      const open = v === state.view, head = $("h-" + v), body = $("p-" + v), ok = ex.res.ok[v];
+      head.innerHTML = `${mark(ok)}<span>${t.heads[v]}</span>`;
+      head.setAttribute("aria-expanded", open);
+      head.setAttribute("aria-label", `${t.heads[v]}, ${ok ? t.passed : t.failed}`);
+      if (open) head.setAttribute("aria-disabled", "true"); else head.removeAttribute("aria-disabled");
+      const active = body.contains(document.activeElement) ? document.activeElement.dataset.pick : null;
+      body.hidden = !open;
+      body.innerHTML = open ? PANEL[v](ex, ex.res, t) : "";
+      if (open && active != null) { const again = body.querySelector(`[data-pick="${active}"]`); if (again) again.focus({ preventScroll: true }); }
+    }
+  }
+
+  function words() {
+    const t = T(), ex = cur(), all = examples.filter(e => e.res.all && e.res.volume !== 0n && e.res.uneven).length;
+    document.documentElement.lang = state.lang;
+    document.title = t.doc;
+    statics.forEach(el => { el.innerHTML = (state.lang === "de" ? DE : EN)[el.dataset.t]; });
+    $("lang").textContent = t.other; $("lang").lang = t.otherLang;
+    view.setAttribute("aria-label", t.view);
+    const options = (from, to) => examples.slice(from, to).map((e, i) => `<option value="${from + i}"${from + i === state.ex ? " selected" : ""}>${t.option(e)}</option>`).join("");
+    $("example").innerHTML = `<optgroup label="${t.groups[0]}">${options(0, 1)}</optgroup><optgroup label="${t.groups[1]}">${options(1)}</optgroup>`;
+    $("intro").innerHTML = t.intro(ex);
+    $("general").innerHTML = t.general(ex);
+    $("flat").innerHTML = t.flat(ex, ex.res);
+    $("integral").innerHTML = t.integral(ex);
+    $("why").hidden = ex.t !== 22n;
+    $("all").innerHTML = t.all(all, examples.length);
+    $("all").className = all === examples.length ? "" : "fail";
+  }
+  function show(v, i) { state.view = v; if (i != null) state.pick[v] = i; panels(); draw(); }
+
+  /* ---------- Bedienung ---------- */
+
+  $("example").addEventListener("change", e => { state.ex = Number(e.target.value); state.R = cur().good; words(); panels(); draw(); });
+  $("lang").addEventListener("click", () => {
+    state.lang = state.lang === "de" ? "en" : "de";
+    try { history.replaceState(null, "", state.lang === "en" ? "#en" : "#"); } catch (e) { /* eingebettete Vorschau */ }
+    words(); panels(); draw();
+  });
+  $("reset").addEventListener("click", reset);
+  $("checks").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.view) { if (b.dataset.view !== state.view) { show(b.dataset.view); b.scrollIntoView({ block: "nearest" }); } }
+    else if (b.dataset.pick) show(state.view, Number(b.dataset.pick));
+  });
+
+  // Was liegt unter dem Finger? Zuerst die offene Prüfung, dann die Kanten.
+  function under(ev, reach) {
+    const box = view.getBoundingClientRect(), at = [ev.clientX - box.left, ev.clientY - box.top];
+    const nearest = (list, dist) => { let best = -1, d = reach; list.forEach((x, i) => { const w = dist(x); if (w < d) { d = w; best = i; } }); return best; };
+    const line = ([a, b]) => segDist(at, shown[a], shown[b]);
+    let i;
+    if (state.view === "points" && (i = nearest(shown, v => Math.hypot(v[0] - at[0], v[1] - at[1]))) >= 0) return ["points", i];
+    if (state.view === "chords" && (i = nearest(CHORDS, line)) >= 0) return ["chords", i];
+    if ((i = nearest(EDGES, line)) >= 0) return ["edges", i];
+    return null;
+  }
+  let grab = null;
+  view.addEventListener("pointerdown", e => {
+    if (grab || (e.pointerType === "mouse" && e.button !== 0)) return;
+    grab = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, moved: false };
+    try { view.setPointerCapture(e.pointerId); } catch (err) { /* ohne Belang */ }
+  });
+  view.addEventListener("pointermove", e => {
+    if (!grab) { if (e.pointerType === "mouse") view.classList.toggle("hit", !!under(e, 10)); return; }
+    if (e.pointerId !== grab.id) return;
+    if (!grab.moved && Math.hypot(e.clientX - grab.x0, e.clientY - grab.y0) < 5) return;
+    grab.moved = true; view.classList.add("drag");
+    turn(e.clientX - grab.x, e.clientY - grab.y); grab.x = e.clientX; grab.y = e.clientY;
+  });
+  const drop = e => {
+    if (!grab || e.pointerId !== grab.id) return;
+    const tapped = !grab.moved && e.type === "pointerup"; grab = null; view.classList.remove("drag");
+    if (tapped) { const hit = under(e, e.pointerType === "mouse" ? 10 : 24); if (hit) show(hit[0], hit[1]); }
+  };
+  // Ein Finger dreht. Ohne dies verschluckt der Browser nach schnellem Wischen den nächsten Fingertipp.
+  view.addEventListener("touchmove", e => { if (e.touches.length === 1 && e.cancelable) e.preventDefault(); }, { passive: false });
+  view.addEventListener("pointerup", drop);
+  view.addEventListener("pointercancel", drop);
+  view.addEventListener("keydown", e => {
+    const step = Math.min(view.clientWidth, view.clientHeight) * .45 * Math.PI / 36;
+    const by = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (by) { e.preventDefault(); turn(...by); } else if (e.key === "Home") { e.preventDefault(); reset(); }
+  });
+  window.addEventListener("resize", draw);
+  if (window.ResizeObserver) new ResizeObserver(draw).observe(view);
+
+  state.R = cur().good; words(); panels(); draw();
+})();
+</script>
+</body>
+</html>

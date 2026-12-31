@@ -1,11 +1,11 @@
-import PrimePatterns
+import ProjectionConics
 
 /-!
 # Symmetric five-cycles at rational squared distance
 
 The equality tests use the perpendicular bisector in Joe and Noble
-(arXiv:2303.09513, p. 10), not a planar embedding. Every vertex is rational.
-The input from prime patterns is an explicit hypothesis of the last result.
+(arXiv:2303.09513, p. 10). All vertices have rational coordinates.
+The construction applies in the ambient three-space.
 -/
 
 open UnitDistanceSpace SimpleGraph
@@ -145,12 +145,5 @@ theorem symmetric_of_projections {t : ℕ} (ht : 0 < t) {x y : ℚ}
   apply bisects (e := e) (a := (1 / 2 : ℚ) • ((x • e + u) + ((x + 2 * y) • e + u)))
   rw [dot_scale, dot_add, dot_add, dot_add, dot_scale, dot_scale, hu, sq]
   linear_combination dot e e * hxy
-
-/-- Joe and Noble, Questions 2 and 3. The displayed prime-configuration
-principle is the only external theorem used as a hypothesis. -/
-theorem symmetric_of_prime_forms (primes : FourPrimeForms) {m : ℕ} (hm : Odd m) :
-    SymmetricFive (2 * m) := by
-  obtain ⟨x,y,hx,hy,hxy,h⟩ := positive_projections_of_prime_forms primes hm
-  exact symmetric_of_projections (by have := hm.pos; positivity) hx hy hxy h
 
 end RationalPentagons

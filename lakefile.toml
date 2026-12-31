@@ -1,6 +1,6 @@
 name = "unit_distance"
 version = "0.1.0"
-defaultTargets = ["EinheitsabstandRaum","ShortCycles","ProjectionConics","FourForms","PrimePatterns","SymmetricPentagons","TriangleObstruction","ExceptionalCases","InducedCycles","InducedCyclesApplications","ExceptionalSpectrum","RemainingCases","RationalClassification","RationalFrames","PrimitiveConic","ConicResidues","DiagonalCoefficients","TwoConics","ReflectedNorms","RationalPentagonTheorem","EuclideanSpectrum"]
+defaultTargets = ["EinheitsabstandRaum","ShortCycles","ProjectionConics","SymmetricPentagons","TriangleObstruction","ExceptionalCases","InducedCycles","InducedCyclesApplications","ExceptionalSpectrum","RemainingCases","RationalClassification","RationalFrames","PrimitiveConic","ConicResidues","DiagonalCoefficients","TwoConics","ReflectedNorms","RationalPentagonTheorem","EuclideanSpectrum","FourForms","PrimePatterns"]
 
 [[require]]
 name = "mathlib"
@@ -15,12 +15,6 @@ name = "ShortCycles"
 
 [[lean_lib]]
 name = "ProjectionConics"
-
-[[lean_lib]]
-name = "FourForms"
-
-[[lean_lib]]
-name = "PrimePatterns"
 
 [[lean_lib]]
 name = "SymmetricPentagons"
@@ -69,3 +63,9 @@ name = "RationalPentagonTheorem"
 
 [[lean_lib]]
 name = "EuclideanSpectrum"
+
+[[lean_lib]]
+name = "FourForms"
+
+[[lean_lib]]
+name = "PrimePatterns"

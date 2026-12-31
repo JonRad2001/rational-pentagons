@@ -173,14 +173,4 @@ theorem triangle_free {t : ℕ} (ht : InT t) :
   rw [Nat.odd_iff] at hp'
   omega
 
-/-- Brouwer, Joe and Noble, Conjecture 2, conditional in this Lean library
-on the four-form prime-value theorem. -/
-theorem bjn_of_prime_forms (primes : FourPrimeForms) {t : ℕ} (ht : InT t) :
-    oddGirth (graph t) = 5 := by
-  have ht' := ht.1
-  have hm : Odd (t / 2) := by rw [Nat.odd_iff]; omega
-  apply oddGirth_eq_five _ (triangle_free ht)
-  apply girth_le_of_symmetric
-  simpa only [show 2 * (t / 2) = t by omega] using symmetric_of_prime_forms primes hm
-
 end RationalPentagons

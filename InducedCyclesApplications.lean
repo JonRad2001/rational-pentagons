@@ -7,9 +7,6 @@ import TriangleObstruction
 
 /-!
 # Lengths of induced cycles for the integers of the pentagon files
-
-`lengths_of_prime_forms` depends on the prime-value principle `FourPrimeForms`, which is an
-explicit hypothesis. The other results are unconditional.
 -/
 
 open SimpleGraph UnitDistanceSpace RationalPentagons
@@ -20,11 +17,6 @@ namespace InducedCycles
 theorem lengths_inT {t n : ℕ} (ht : InT t) (h : SymmetricFive t) :
     HasInducedCycle (graph t) n ↔ 4 ≤ n :=
   symmetric_lengths h (triangle_free ht)
-
-/-- The same for all of `InT`, conditional on the prime-value principle. -/
-theorem lengths_of_prime_forms (primes : FourPrimeForms) {t n : ℕ} (ht : InT t) :
-    HasInducedCycle (graph t) n ↔ 4 ≤ n :=
-  lengths_of_oddGirth_five (bjn_of_prime_forms primes ht)
 
 /-- Squared distance two: all lengths from three on. -/
 theorem lengths_two {n : ℕ} : HasInducedCycle (graph 2) n ↔ 3 ≤ n := by

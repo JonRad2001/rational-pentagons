@@ -33,12 +33,6 @@ theorem split_of_tag {m p : ℕ} (hm : Odd m) (hp : p.Prime) (ho : Odd p) {u : �
   obtain ⟨r, hr⟩ := exists_sqrt hp hk
   exact ⟨r, by simpa using hr⟩
 
-theorem small_jacobi {m : ℕ} (hm : Odd m) {u : ℤ} (hu : 4 * u.natAbs ∣ 8) :
-    J(u | m) = J(u | m % 8) := by
-  have h : Odd (m % 8) := hm.mod_even (by decide)
-  rw [jacobiSym.mod_right u hm, jacobiSym.mod_right u h]
-  rw [Nat.mod_mod_of_dvd _ hu]
-
 theorem tag_mod {m p : ℕ} (hm : Odd m) (hp : Odd p) {u : ℤ} (hu : 4 * u.natAbs ∣ 8)
     (h : tag (m % 8) (p % 8) u) : tag m p u := by
   unfold tag at *

@@ -10,7 +10,7 @@ a theorem on simultaneous prime values.
 -/
 
 open UnitDistanceSpace
-open scoped BigOperators
+open scoped BigOperators NumberTheorySymbols
 
 namespace RationalPentagons
 
@@ -20,6 +20,12 @@ def Split (t n : ℕ) : Prop := ∃ r : ℤ, (n : ℤ) ∣ r ^ 2 + t
 /-- A rational value of the binary form X² + tY². -/
 def NormValue (t n : ℕ) : Prop :=
   ∃ x y : ℚ, x ^ 2 + (t : ℚ) * y ^ 2 = n
+
+theorem small_jacobi {m : ℕ} (hm : Odd m) {u : ℤ} (hu : 4 * u.natAbs ∣ 8) :
+    J(u | m) = J(u | m % 8) := by
+  have h : Odd (m % 8) := hm.mod_even (by decide)
+  rw [jacobiSym.mod_right u hm, jacobiSym.mod_right u h]
+  rw [Nat.mod_mod_of_dvd _ hu]
 
 theorem nonsquare {t : ℕ} (ht : t % 4 = 2) : ¬ IsSquare t := by
   rintro ⟨k, rfl⟩

@@ -1,4 +1,5 @@
 import FourForms
+import InducedCyclesApplications
 
 /-!
 # Reduction to a precise instance of the theorem on linear forms in primes
@@ -156,4 +157,31 @@ theorem positive_projections_of_prime_forms (primes : FourPrimeForms)
   obtain ⟨P⟩ := pattern_of_prime_forms primes hm
   exact positive_projections hm P
 
+/-- Joe and Noble, Questions 2 and 3. The displayed prime-configuration
+principle is the only external theorem used as a hypothesis. -/
+theorem symmetric_of_prime_forms (primes : FourPrimeForms) {m : ℕ} (hm : Odd m) :
+    SymmetricFive (2 * m) := by
+  obtain ⟨x,y,hx,hy,hxy,h⟩ := positive_projections_of_prime_forms primes hm
+  exact symmetric_of_projections (by have := hm.pos; positivity) hx hy hxy h
+
+/-- Alternative route to Conjecture 2 via four simultaneous prime values.
+The unconditional proof in RationalPentagonTheorem does not import this file. -/
+theorem bjn_of_prime_forms (primes : FourPrimeForms) {t : ℕ} (ht : InT t) :
+    oddGirth (graph t) = 5 := by
+  have ht' := ht.1
+  have hm : Odd (t / 2) := by rw [Nat.odd_iff]; omega
+  apply oddGirth_eq_five _ (triangle_free ht)
+  apply girth_le_of_symmetric
+  simpa only [show 2 * (t / 2) = t by omega] using symmetric_of_prime_forms primes hm
+
 end RationalPentagons
+
+open RationalPentagons
+namespace InducedCycles
+
+/-- The same for all of `InT`, conditional on the prime-value principle. -/
+theorem lengths_of_prime_forms (primes : FourPrimeForms) {t n : ℕ} (ht : InT t) :
+    HasInducedCycle (graph t) n ↔ 4 ≤ n :=
+  lengths_of_oddGirth_five (bjn_of_prime_forms primes ht)
+
+end InducedCycles

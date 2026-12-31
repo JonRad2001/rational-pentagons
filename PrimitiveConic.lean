@@ -3,7 +3,7 @@ import RationalFrames
 /-!
 # A primitive point with controlled residues
 
-An integral representation of three by X²+pY² is adjusted by one
+An integral point on X²+pY²=3Z² is adjusted by one
 reflection. We work with integer triples so that division by common
 factors can be carried out before reducing the coordinates.
 -/

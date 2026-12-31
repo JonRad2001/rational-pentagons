@@ -4,7 +4,13 @@
 
 For every positive odd integer $m$, five distinct points of $\mathbb Q^3$ can be placed in a symmetric cycle with all five edge lengths equal to $\sqrt{2m}$. The construction uses two primes in arithmetic progressions and rational conics.
 
-This gives a proof of **Conjecture 2** of [Brouwer, Joe and Noble, *Odd vector cycles in ℤᵐ*, p. 14](https://math.colgate.edu/~integers/a5Proc23/a5Proc23.pdf#page=14). It also answers [Questions 2 and 3 of Joe and Noble](https://arxiv.org/pdf/2303.09513#page=10). We welcome scrutiny of the correspondence with the source questions. The proofs were checked locally with Lean 4. We make no priority or peer-review claim.
+This gives a proof of **Conjecture 2** of [Brouwer, Joe and Noble, *Odd vector cycles in ℤᵐ*, p. 14](https://math.colgate.edu/~integers/a5Proc23/a5Proc23.pdf#page=14). It also answers [Questions 2 and 3 of Joe and Noble](https://arxiv.org/pdf/2303.09513#page=10). We welcome scrutiny of the correspondence with the source questions. We checked the proofs locally with Lean 4 and submitted six statements for a separate kernel check. We make no priority or peer-review claim.
+
+## Citation and external verification
+
+The [public Lean receipt](https://isitsolved.com/lean/receipts/3cc8358d19e1) reports **ACCEPTED** for the [released commit](https://github.com/JonRad2001/rational-pentagons/tree/8f41c635137b7f8339780b5175a85ea4de44fc74). Its six named theorems cover the symmetric construction, the conjectured odd girth and the classification of induced lengths in both the graph and metric formulations. The journal [preprint](https://isitsolved.com/journal/2612.02140/symmetric-pentagons-and-induced-cycles-in-rational-three) and the [versioned release](https://github.com/JonRad2001/rational-pentagons/releases/tag/proof-20261231-8f41c63513) give citation and reproduction details. The check concerns the Lean statements. Their correspondence with the questions in the literature is open to human review.
+
+The [coplanar case](https://isitsolved.com/journal/2612.02141/odd-coplanar-vector-cycles-in-three-dimensions) imposes an additional plane condition on the steps. The [lattice paper](https://isitsolved.com/journal/2612.02143/five-diagonals-and-the-symmetries-of-lattice-pentagons) tests the five diagonals when all vertices must be integral. The [denominator paper](https://isitsolved.com/journal/2612.02144/the-least-denominator-of-a-rational-mirror-pentagon) bounds the cost of imposing a reflection in rational space. None of these follow-up papers is covered by the six-theorem receipt above.
 
 ## What the proof says
 

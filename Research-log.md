@@ -58,3 +58,18 @@ All times are UTC on 31 December 2026. A check time records local evidence. No c
 * 09:03:38. The first conic now comes with the required congruences after division by common factors.
 * 09:04:34. The coefficient unit conditions checked successfully.
 * 09:04:54. Separate Lean compilation of `ConicResidues.lean` succeeded. The next combined build will include the induced-cycle and rational-classification modules.
+* 09:09:19. The local conditions on D and c were checked. The identity modulo E and the split residue modulo p give a square unit modulo the composite c, with no squarefreeness restriction.
+* 09:09:43. `DiagonalCoefficients.lean` compiled independently.
+* 09:12:55. A single prime in the prescribed progression yields both remaining conics. The proof uses no simultaneous prime premise.
+* 09:13:19. `TwoConics.lean` compiled independently.
+* 09:16:49. The diagonalization now supplies both deficits as norm values.
+* 09:17:07. Ordered projections were checked unconditionally in the editor.
+* 09:18:44. The separate compilation of `ReflectedNorms.lean` finished. An editor import attempted before compilation finished was retried after the object became available.
+* 09:20:04. The first unconditional Lean check of `symmetric_twice_odd` and `brouwer_joe_noble` succeeded. The latter is the odd-girth claim on every integer in the source set T.
+* 09:20:33. The unconditional odd girth and induced-cycle classification for positive rational squared distance checked. The editor reported only propext, Classical.choice and Quot.sound for the four main statements.
+* 09:20:56. A separate Lean process compiled `RationalPentagonTheorem.lean` successfully.
+* 09:23:20. The equivalence of the source squarefree-part definition with the valuation criterion was proved for any squarefree decomposition.
+* 09:23:39. A version using the real Euclidean metric on rational points, with the unequal positions and both symmetry conditions, checked successfully.
+* 09:24:10. The entire induced spectrum checked with the real metric. At 09:24:29 the editor displayed the three allowed axioms for each new principal result.
+* 09:24:33. A separate Lean process accepted `EuclideanSpectrum.lean`.
+* 09:25:43. All sixteen modules through `ConicResidues` passed the combined source, kernel and dependency checks. The new five modules are now included in the next run.

@@ -1,6 +1,6 @@
 name = "unit_distance"
 version = "0.1.0"
-defaultTargets = ["EinheitsabstandRaum","ShortCycles"]
+defaultTargets = ["EinheitsabstandRaum","ShortCycles","ProjectionConics","FourForms","PrimePatterns","SymmetricPentagons","TriangleObstruction","ExceptionalCases"]
 
 [[require]]
 name = "mathlib"
@@ -12,3 +12,21 @@ name = "EinheitsabstandRaum"
 
 [[lean_lib]]
 name = "ShortCycles"
+
+[[lean_lib]]
+name = "ProjectionConics"
+
+[[lean_lib]]
+name = "FourForms"
+
+[[lean_lib]]
+name = "PrimePatterns"
+
+[[lean_lib]]
+name = "SymmetricPentagons"
+
+[[lean_lib]]
+name = "TriangleObstruction"
+
+[[lean_lib]]
+name = "ExceptionalCases"

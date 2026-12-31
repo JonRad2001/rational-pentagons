@@ -15,7 +15,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 ALLOW = {"propext", "Classical.choice", "Quot.sound"}
 MATHLIB = "0df444a360eaa60ab8c11dca51a86af692955474"
-MODULES = ["EinheitsabstandRaum","ShortCycles"]
+MODULES = ["EinheitsabstandRaum","ShortCycles","ProjectionConics","FourForms","PrimePatterns","SymmetricPentagons","TriangleObstruction","ExceptionalCases"]
 ENTRY = r"^(?:@\[[^]]+\] )?(?:(?:noncomputable|protected) )?(theorem|lemma|def|abbrev|inductive|structure)\s+([^ :\n]+)"
 REPORT = r"'([^']+)' (?:depends on axioms: \[([^]]*)\]|does not depend on any axioms)"
 

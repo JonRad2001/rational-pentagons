@@ -27,3 +27,19 @@ All times are UTC on 31 December 2026. A check time records local evidence. No c
 * 07:44:44. Lean checked simultaneous realization of the two projections assuming elementary splitting and congruence conditions.
 * 07:45:16. Separate compilation of `ProjectionConics.lean` succeeded.
 * 07:46:08. A separate Lake build followed by re-elaboration, kernel replay and an axiom audit verified all 186 named declarations of the first two modules, including 169 theorems and lemmas.
+* 07:48:47. The combined residue case split was too large for the elaborator. Reducing one linear form at a time gives a checked proof of the complete reciprocity table.
+* 07:49:55. Lean checked simultaneous splitting from the prescribed prime pattern.
+* 07:51:47. Verified both projection parameters, their sum and positivity assuming one instance of the pattern.
+* 07:52:11. Separate compilation of `FourForms.lean` succeeded.
+* 07:57:19. Lean finished the reduction to `FourPrimeForms`, including all local obstructions, the cone and all pairwise determinants. The classical theorem is an explicit hypothesis, outside this Lean verification.
+* 07:57:40. Separate compilation of `PrimePatterns.lean` succeeded.
+* 08:03:11. Checked the symmetric configuration for every twice-odd squared length assuming that external theorem. The strict increase of five axial coordinates supplies injectivity.
+* 08:03:47. Separate compilation of `SymmetricPentagons.lean` succeeded.
+* 08:06:26. The triangle-to-norm argument was formalized using a rational normal of squared length three and a reflection to the plane perpendicular to (1,1,1).
+* 08:09:13. Lean checked unconditionally that the stated set T excludes triangles, and conditionally that the odd girth is five. The proof uses the elementary fact that cubing is injective modulo primes congruent to two modulo three.
+* 08:09:57. Separate compilation of `TriangleObstruction.lean` succeeded.
+* 08:10:49. An independent exact search found short rational witnesses for every element of T₁ in Theorem 3. It tested both symmetry conditions, distinctness and the adjacency of every pair of vertices.
+* 08:13:13. Lean checked the aggregate theorem `all_exceptional` for exactly the sixteen listed integers. It has no prime-pattern hypothesis.
+* 08:15:40. All eight Lean modules built with Lake.
+* 08:19:27. The separate text scan halted on a comment about the prime-pattern premise. The comment was reworded, the scanner was retained and the entire run was restarted.
+* 08:29:14. All eight modules passed a fresh Lean and leanchecker run. The audit enumerated 288 declarations, including 250 theorems and lemmas. The general construction still explicitly assumes `FourPrimeForms` in Lean. The list of sixteen cases is unconditional.

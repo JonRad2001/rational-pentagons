@@ -16,6 +16,10 @@ Jonathan Radeck directed the review. GPT-6.3 Astra found the reflected example o
 
 GPT-6.3 Astra formalized the four questions, the plane reflection, the example at 22 and its lower bound. The public theorem types use standard library definitions to make the comparison with the papers explicit. This supplement builds on the original construction. It also draws on the integral obstruction of Brouwer, Joe and Noble in their Theorem 4.
 
+## The grid at 358
+
+GPT-6.3 Astra formalized the two lower bounds and explicit witnesses in [Grid358.lean](Grid358.lean). A second calculation enumerated the two Gram determinants and the possible heights. A fresh local compilation, kernel replay and axiom check reproduced [the exact log](Verification/Grid358/Receipt.txt).
+
 ## Scope
 
 Classical facts, the questions, previously computed cases and earlier work are attributed in [Sources.md](Sources.md) and the [paper](Paper/Pentagons.pdf). The principal contribution presented here is the uniform rational construction, its formal proof and its use in an induced-length classification. These descriptions concern the work done in this project. They do not establish priority. The external Lean receipts cover the named statements at the indicated commits. Human review of the interpretations and questions of priority remains open.

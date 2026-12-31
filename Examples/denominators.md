@@ -3,7 +3,7 @@
 Run `python3 denominators.py` in this directory (Python 3.10+, standard library).
 The script reads [denominators.tsv](denominators.tsv), prints the table below
 and ends with `Verified 48 minima.` It works offline and uses only integers.
-These finite computations are separate from the Lean proofs.
+These finite computations run independently of Lean. At $t=358$ a [separate Lean proof](../Verification/Grid358/README.md) establishes the JN and mirror minima and checks both witnesses.
 
 A pentagon here is a simple five-cycle in the distance graph on $\mathbb Q^3$.
 Its five vertices are distinct, with squared distance $t$ between cyclic neighbors.

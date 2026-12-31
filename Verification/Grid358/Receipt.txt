@@ -1,0 +1,47 @@
+Lean (version 4.33.1, x86_64-w64-windows-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+Grid358.lean e3b5ffb3d65350d283a519b86eebdbf8118634e80e6f631cbb5d32b16cf4d471
+Verification/Grid358/Check.lean ec8460521b968910c7d658486fbfc184380df725d2f30ffe306bd7c7cfdee2a3
+Grid358.lean compiled
+replaying Grid358
+Kernel replay passed
+@[reducible] def Grid358.V : Type :=
+ℤ × ℤ × ℤ
+def Grid358.dot : Grid358.V → Grid358.V → ℤ :=
+fun (a b : Grid358.V) => a.1 * b.1 + a.2.1 * b.2.1 + a.2.2 * b.2.2
+def Grid358.sq : Grid358.V → ℤ :=
+fun (a : Grid358.V) => Grid358.dot a a
+def Grid358.n : ℕ → ℤ :=
+fun (D : ℕ) => 358 * ↑D ^ 2
+def Grid358.Cycle : ℕ → (Fin 5 → Grid358.V) → Prop :=
+fun (D : ℕ) (P : Fin 5 → Grid358.V) =>
+  (∀ (i j : Fin 5), P i = P j → i = j) ∧ ∀ (i : Fin 5), Grid358.sq (P (i + 1) - P i) = Grid358.n D
+def Grid358.Induced : ℕ → (Fin 5 → Grid358.V) → Prop :=
+fun (D : ℕ) (P : Fin 5 → Grid358.V) => ∀ (i j : Fin 5), Grid358.sq (P j - P i) = Grid358.n D ↔ i + 1 = j ∨ j + 1 = i
+def Grid358.JN : (Fin 5 → Grid358.V) → Prop :=
+fun (P : Fin 5 → Grid358.V) =>
+  Grid358.sq (P 2 - P 0) = Grid358.sq (P 2 - P 4) ∧ Grid358.sq (P 1 + P 3 - 2 • P 0) = Grid358.sq (P 1 + P 3 - 2 • P 4)
+def Grid358.Mirror : (Fin 5 → Grid358.V) → Prop :=
+fun (P : Fin 5 → Grid358.V) =>
+  have e : Grid358.V := P 4 - P 0;
+  ∀ (i : Fin 5), Grid358.sq e • (P (4 - i) - P i) = (Grid358.sq e - 2 * Grid358.dot e (P i - P 0)) • e
+def Grid358.thirds : Fin 5 → Grid358.V :=
+![(0, 0, 0), (37, -43, 2), (15, 4, 25), (62, -18, 48), (19, 19, 50)]
+def Grid358.over33 : Fin 5 → Grid358.V :=
+![(0, 0, 0), (209, 209, -550), (199, 378, 51), (704, 704, 220), (297, 297, 462)]
+Grid358.thirds_checked :
+  Grid358.Cycle 3 Grid358.thirds ∧
+    Grid358.Induced 3 Grid358.thirds ∧
+      Grid358.JN Grid358.thirds ∧
+        ∀ (r : Fin 5),
+          (¬Grid358.Mirror fun (i : Fin 5) => Grid358.thirds (r + i)) ∧
+            ¬Grid358.Mirror fun (i : Fin 5) => Grid358.thirds (r - i)
+Grid358.over33_checked :
+  Grid358.Cycle 33 Grid358.over33 ∧
+    Grid358.Induced 33 Grid358.over33 ∧ Grid358.JN Grid358.over33 ∧ Grid358.Mirror Grid358.over33
+Grid358.jn_minimum : IsLeast {D : ℕ | 0 < D ∧ ∃ (P : Fin 5 → ℤ × ℤ × ℤ), Grid358.Cycle D P ∧ Grid358.JN P} 3
+Grid358.mirror_minimum : IsLeast {D : ℕ | 0 < D ∧ ∃ (P : Fin 5 → ℤ × ℤ × ℤ), Grid358.Cycle D P ∧ Grid358.Mirror P} 33
+'Grid358.thirds_checked' depends on axioms: [propext, Quot.sound]
+'Grid358.over33_checked' depends on axioms: [propext, Quot.sound]
+'Grid358.jn_minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grid358.mirror_minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS. Four theorem dependency lists checked.

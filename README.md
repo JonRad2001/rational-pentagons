@@ -26,6 +26,8 @@ The [coplanar case](https://isitsolved.com/journal/2612.02141/odd-coplanar-vecto
 
 [Save the offline comparison](https://raw.githubusercontent.com/JonRad2001/rational-pentagons/main/Examples/Grid.html) as **Grid.html** and open it in a browser. Select $190$ and the third question to see the reflected copy of each pentagon. All three have the same side length. The middle one meets the two conditions of Joe and Noble, yet its reflected point $P_1$ misses $P_3$ by about $16.38$ units. The middle pentagon has a half-turn symmetry. The one on the right has a plane of reflection. Try $358$ and $1978$ for the other two cases where the least denominators differ.
 
+**A strict gap at 358.** For squared side $358$, the midpoint condition of Joe and Noble can first be met on a grid of thirds. Reflection requires a grid eleven times as fine, with spacing $1/33$. [Four local Lean results](Verification/Grid358/README.md) prove both minima over all placements and check the two examples. The example on thirds fails the reflection test for all ten cyclic labelings. To see the gap yourself, select $358$ in the comparison above and turn on the reflected copy.
+
 ## Try the five points
 
 For squared length $22$, a grid of thirds already permits a plane of reflection. Divide each entry below by **3**.
@@ -88,6 +90,7 @@ lake build
 lake env python3 Verification/verify.py
 lake env lean Verification/Statements.lean
 lake env python3 Verification/Questions/verify.py
+lake env python3 Verification/Grid358/verify.py
 python3 Examples/denominators.py
 python3 Examples/pentagons.py
 python3 Examples/quartics.py
@@ -96,6 +99,8 @@ python3 Examples/quartics.py
 On Windows use `python` if that is the Python executable. [The verification script](Verification/verify.py) needs only the Python standard library. It compiles each of the original 21 modules again, replays proof terms with `leanchecker` and audits 528 explicitly named declarations, including 460 theorems and lemmas. The allowed axioms are `propext`, `Classical.choice` and `Quot.sound`. The output contains each Lean file's SHA-256 digest. Generated auxiliaries are outside the source census. Kernel replay is local and uses Lean's own checker.
 
 The [supplementary verifier](Verification/Questions/verify.py) separately recompiles and replays the 22nd module. It checks which libraries supply the definitions in each of the ten public theorem statements and audits their axioms.
+
+The [optional check at 358](Verification/Grid358/verify.py) separately builds [Grid358.lean](Grid358.lean) against EuclideanSpectrum, replays its proof terms and prints the [four theorem statements and their axiom dependencies](Verification/Grid358/Receipt.txt). The check is local. The two external receipts and the [earlier verification release](https://github.com/JonRad2001/rational-pentagons/releases/tag/verification-20261231) predate this supplement.
 
 The preprint can be rebuilt with `python3 Paper/build.py` using pdfLaTeX with the listed packages, ReportLab and pypdf. It includes a worked rational example, a short proof of the conic criterion and a map from the argument to the Lean files.
 

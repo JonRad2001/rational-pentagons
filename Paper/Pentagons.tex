@@ -1,0 +1,621 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=30mm,top=29mm,bottom=28mm,noheadfoot]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype,booktabs,tabularx,tikz}
+\usepackage{helvet}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\definecolor{blue}{HTML}{174862}
+\definecolor{sea}{HTML}{096E67}
+\definecolor{ink}{HTML}{152838}
+\definecolor{aside}{HTML}{466072}
+\usepackage[hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=sea,citecolor=blue,linkcolor=blue,
+ pdftitle={Symmetric pentagons and induced cycles in rational three-space},
+ pdfauthor={Jonathan Radeck (project initiator), with AI assistance}}
+\pagestyle{empty}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3.3pt plus 0.6pt minus 0.5pt}
+\linespread{1.108}
+\setlength{\emergencystretch}{1em}
+\setlength{\tabcolsep}{6pt}
+\raggedbottom
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\N}{\mathcal N}
+\newcommand{\T}{\mathcal T}
+\newcommand{\G}{\mathcal G}
+\newcommand{\dotp}[2]{\langle #1,#2\rangle}
+\newcommand{\js}[2]{\left(\frac{#1}{#2}\right)}
+\newcommand{\role}[1]{\par\noindent\textcolor{sea}{\sffamily\bfseries #1}\enspace}
+\newcommand{\scap}[1]{\textcolor{sea}{\sffamily\bfseries\small #1}}
+\newcommand{\lean}[1]{{\footnotesize\texttt{\detokenize{#1}}}}
+\newcommand{\parthead}[2]{\clearpage\pdfbookmark[1]{#2}{pg#1}%
+\noindent{\color{sea}\sffamily\bfseries\large #1}\quad
+{\color{blue}\sffamily\bfseries\LARGE #2}\par\nobreak\vspace{6pt}}
+\newcommand{\mapnote}[1]{\par\vfill\noindent{\small\color{aside}\textsf{\textbf{Lean}}\enspace #1\par}}
+\newcommand{\Note}[1]{\par\noindent{\small\color{aside}#1\par}}
+\newtheoremstyle{ourthm}{8pt}{5pt}{\itshape}{}{\color{blue}\bfseries}{.}{.45em}{}
+\theoremstyle{ourthm}
+\newtheorem{lemma}{Lemma}
+\newtheorem{prop}[lemma]{Proposition}
+\newtheorem{theorem}{Theorem}
+\renewcommand{\thetheorem}{\Alph{theorem}}
+\renewcommand{\proofname}{\textcolor{blue}{Proof}}
+\begin{document}
+\setlength{\abovedisplayskip}{7.5pt plus 2pt minus 1.5pt}
+\setlength{\belowdisplayskip}{7.5pt plus 2pt minus 1.5pt}
+\color{ink}
+\pdfbookmark[1]{Main results}{pg1}
+\noindent\scap{DISCRETE GEOMETRY}\hspace{9pt}{\color{aside}\sffamily\small 31 December 2026}
+\par\vspace{6pt}
+{\raggedright\noindent\fontsize{25}{28}\selectfont\bfseries\color{blue}%
+Symmetric pentagons and induced\\
+cycles in rational three-space\par}
+\vspace{7pt}
+\noindent\textbf{Jonathan Radeck}\enspace{\color{aside}Project initiator and owner}\\
+{\small\color{aside}AI-assisted research and formalization. Contributions are detailed in Section 9.}
+\vspace{8pt}
+
+\noindent\textbf{Abstract.}
+For every positive odd integer $m$ we construct a symmetric five-cycle of side
+$\sqrt{2m}$ in $\Q^3$. Two applications of Dirichlet's theorem in arithmetic
+progressions suffice. A reflection on a conic gives simultaneous control of
+two binary norm equations. The construction proves Conjecture~2 of Brouwer,
+Joe and Noble and answers Questions~2 and~3 of Joe and Noble. We also
+determine all induced cycle lengths for every positive rational squared
+distance. The results are formalized in Lean~4.
+
+\vspace{3pt}
+\role{1\quad Main results.}For $t>0$ let $\G_t$ join distinct rational triples
+at Euclidean distance $\sqrt t$. A five-cycle $P_0,\ldots,P_4$ is
+\emph{symmetric} if $P_2$ and the midpoint of $P_1,P_3$ both lie in the
+perpendicular bisector plane of $P_0,P_4$ \cite{JN}. All cycles here have
+distinct vertices. An induced cycle has no chord.
+
+\begin{theorem}\label{thm:main}
+For every positive integer $t\equiv2\pmod4$, $\G_t$ contains a symmetric five-cycle.
+If the squarefree part of $t$ has an odd prime factor $q\equiv2\pmod3$,
+then $\G_t$ has odd girth five and every such five-cycle is induced.
+\end{theorem}
+
+\noindent The subfamily in the second sentence is precisely $\T$ of
+\cite[pp.~2, 14]{BJN}. Its squarefree members form the set in \cite{JN}.
+The odd girth is the shortest odd cycle length, or $\infty$ when none exists.
+
+\begin{theorem}\label{thm:table}
+Write $t\in\Q_{>0}$ uniquely as $a^2s$ with $a\in\Q_{>0}$ and $s$ a
+squarefree positive integer. The following table is exhaustive.
+\end{theorem}
+\begin{center}
+\renewcommand{\arraystretch}{1.11}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+\textsf{\textbf{Squarefree part}} & \textsf{\textbf{Odd girth}} & \textsf{\textbf{Induced cycle lengths}}\\
+\midrule
+$s\equiv7\pmod8$ & $\infty$ & none, no edges\\
+$s$ odd, $s\not\equiv7\pmod8$ & $\infty$ & even $n\ge4$\\
+$s$ even, $s\in\T$ & $5$ & all $n\ge4$\\
+$s$ even, $s\notin\T$ & $3$ & all $n\ge3$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\role{Examples.}The squared distances $7$, $1$, $22$ and $2$ illustrate the
+four rows, respectively. In particular, $\G_{22}$ has no triangle, yet
+every integer $n\ge4$ occurs as the length of a chordless cycle.
+Section~9 gives five rational points witnessing the first odd length.
+
+\role{Proof outline.}Sections~2 to~6 construct the pentagon. Section~7
+supplies the triangle and parity tests. In Section~8, embedding a Cartesian
+product lets us extend a chordless cycle by two vertices.
+\par\medskip
+\Note{These are rational point sets. The integral five-cycle assertion in
+\cite[Conjecture~1]{BJN} and the chromatic number problem are outside the claim.}
+
+\parthead{2}{From two projections to a five-cycle}
+For the rest of the construction fix $t=2m$ with $m$ positive and odd.
+Write $|u|^2=u\cdot u$. Suppose $e,f,g$ are orthogonal rational vectors with
+squared lengths $t,p,tp$, respectively. Put
+\[
+  N(X,Y)=X^2+tY^2,\qquad
+  \N=\{N(X,Y):X,Y\in\Q,\ (X,Y)\ne(0,0)\}.
+\]
+This is a multiplicative group. Indeed it is the image of the field norm
+on $\Q(\sqrt{-t})^\times$. It contains $t$ and every nonzero rational square.
+Write $p\N=\{p n:n\in\N\}$.
+
+\begin{lemma}\label{lem:projection}
+If $x,y\in\Q$ satisfy $x+y=1/2$ and $1-x^2,1-y^2\in p\N$, the graph
+$\G_t$ contains a symmetric five-cycle.
+\end{lemma}
+\begin{proof}
+Order the pair so that $x\le y$. For $s=x,y$ choose
+$1-s^2=pN(d_s,b_s)$ and put $u_s=t b_s f+d_s g$.
+Then $u_s\perp e$ and $|u_s|^2=t(1-s^2)$. Take, in cyclic order,
+\begin{equation}\label{eq:vertices}
+0,\qquad xe+u_x,\qquad \tfrac12 e+u_x+u_y,\qquad (1-x)e+u_x,\qquad e.
+\end{equation}
+The first two steps are $xe+u_x$ and $ye+u_y$. The next two reverse the
+transverse components in reverse order. All five steps have squared length
+$t$. Reflection about the plane $v\cdot e=t/2$ exchanges $P_0,P_4$ and
+$P_1,P_3$ and fixes $P_2$.
+
+The normalized heights $P_i\cdot e/t$ are $0,x,1/2,1-x,1$.
+Since $x\le1/4$, every nonadjacent pair has unequal heights. Adjacent
+vertices are distinct by $t>0$. This also handles $x=0$ and negative $x$.
+\end{proof}
+
+\begin{center}
+\begin{tikzpicture}[x=10.4cm,y=3.45cm,font=\small]
+\draw[aside!65,thin,->] (-.054,0)--(1.075,0) node[below] {$e$};
+\draw[sea,thin,dashed] (.5,0)--(.5,1.065) node[right] {$v\cdot e=t/2$};
+\foreach \x in {0.075758,0.924242}{\draw[aside!60,densely dotted] (\x,0)--(\x,.54);}
+\draw[aside!55,densely dashed] (.075758,.54)--(.924242,.54);
+\draw[blue,line width=1.35pt] (0,0)--(.075758,.54)--(.5,.91)--(.924242,.54)--(1,0)--cycle;
+\foreach \x/\y/\n/\lab in {0/0/0/below left,.075758/.54/1/above left,.5/.91/2/above left,.924242/.54/3/above right,1/0/4/below right}
+  {\fill[blue] (\x,\y) circle [radius=2.1pt] node[\lab] {$P_{\n}$};}
+\fill[sea] (.5,.54) circle [radius=2pt] node[below right] {$M$};
+\node[below] at (.075758,0) {$x$};
+\node[below=1.5pt] at (.5,0) {$1/2$};
+\node[below] at (.924242,0) {$1-x$};
+\end{tikzpicture}
+\end{center}
+\Note{\textbf{Figure 1.} An oblique projection of the example in Section~9.
+The horizontal coordinate is normalized height. $M$ is the midpoint of
+$P_1,P_3$. Projected lengths need not agree.}
+
+\role{A useful substitution.}It suffices to find positive $C,A$ with
+\begin{equation}\label{eq:pattern}
+ C,\,3C-A\in\N,\qquad A,\,C+5A\in p\N .
+\end{equation}
+Indeed, put $y=(C-A)/(C+A)$ and $x=1/2-y$. Then
+\begin{equation}\label{eq:deficits}
+ 1-y^2=\frac{4CA}{(C+A)^2},\qquad
+ 1-x^2=\frac{(3C-A)(C+5A)}{4(C+A)^2}.
+\end{equation}
+\mapnote{\lean{ReflectedNorms.lean}, \lean{RationalPentagonTheorem.lean}.}
+
+\parthead{3}{The first prime and the frame}
+We will use a form of Legendre's conic criterion with congruences at whole
+moduli. The distinction matters because a later coefficient need not be
+squarefree. Here is the elementary argument used in the formalization.
+
+\begin{lemma}\label{lem:conic}
+Let $a,b,c$ be pairwise coprime positive integers. Suppose that at least one
+of $ab,ac,bc$ is not a square, and that there exist integers $r,s,u$ with
+\[
+ b r^2\equiv c\pmod a,\quad
+ c s^2\equiv a\pmod b,\quad
+ a u^2\equiv-b\pmod c .
+\]
+Then $aX^2+bY^2=c$ has a rational solution.
+\end{lemma}
+\begin{proof}
+Use integer triples in
+$[0,\sqrt{bc})\times[0,\sqrt{ac})\times[0,\sqrt{ab})$.
+There are more than $abc$ of them since at least one of the three upper
+endpoints is nonintegral. Compare the residues
+\[
+ (y-rz\bmod a,\ z-sx\bmod b,\ x-uy\bmod c).
+\]
+Two triples agree. Their nonzero difference $(x,y,z)$ satisfies the three
+homogeneous congruences, so $F=ax^2+by^2-cz^2$ is divisible by $abc$.
+The box gives $-abc<F<2abc$. If $F=0$, divide by $z^2$, which is nonzero
+by positivity. If $F=abc$, replace $(x,y,z)$ by
+\[
+ (xz+by,\ yz-ax,\ z^2+ab).
+\]
+The new value of $F$ is $(z^2+ab)(F-abc)=0$ and the new third coordinate
+is positive. Dividing proves the claim.
+\end{proof}
+
+\role{A frequent special case.}For coprime positive $d,n$, suppose $n$ is
+a square unit modulo $d$ and $-d$ is a square modulo $n$. Then
+$X^2+dY^2=n$ has a rational solution. In Lemma~\ref{lem:conic} use
+$(1,d,n)$, taking the inverse of a square root of $n$ modulo $d$.
+If $n$ is square, take $Y=0$ directly.
+
+\role{Choosing the frame.}Set $M=15m$. The Chinese remainder theorem and
+Dirichlet's theorem give a prime $p>32$ with
+\begin{equation}\label{eq:firstprime}
+ p\equiv3\pmod{32},\qquad p\equiv-1\pmod M .
+\end{equation}
+Quadratic reciprocity gives
+$\js{m}{p}=(-1)^{(m-1)/2}\js{-1}{m}=1$, using Jacobi symbols
+for composite odd denominators. Also $\js{-2}{p}=1$ and
+$\js{3}{p}=1$ since $p\equiv11\pmod{12}$. In particular $-t$ is a
+nonzero square modulo $p$.
+
+Apply Lemma~\ref{lem:conic} to $(1,2,p)$ and $(p,1,m)$. For the latter
+use that $m$ is a square modulo $p$ and $p\equiv-1\pmod m$.
+Choose rationals $A_0,B_0,R_0,S_0$ with
+\[
+ A_0^2+2B_0^2=p,\qquad pR_0^2+S_0^2=m .
+\]
+Take $f=(A_0,B_0,B_0)$,
+$e=(2B_0R_0,S_0-A_0R_0,-S_0-A_0R_0)$ and $g=e\times f$.
+Then $e\cdot f=0$, $|e|^2=2m$, $|f|^2=p$, $|g|^2=tp$ as required.
+\mapnote{\lean{ShortCycles.lean} (theorem \lean{legendre_conic}) and
+\lean{RationalFrames.lean}.}
+
+\parthead{4}{A conic with prescribed residues}
+We now arrange a representation of $3$ with local conditions at $2$ and
+at all prime divisors of $M$. The same prime $p$ works throughout.
+
+\begin{lemma}\label{lem:prim}
+There is a primitive integer triple $(u,v,w)$ satisfying
+\begin{align}
+ u^2+pv^2&=3w^2,\qquad \gcd(u,w)=1,\label{eq:prim}\\
+ w&\text{ odd},\qquad 8\mid u,\qquad
+ \gcd(w,M)=1,\qquad u^2\equiv4w^2\pmod M .\label{eq:prim2}
+\end{align}
+All three coordinates are nonzero and $v$ is odd.
+\end{lemma}
+\begin{proof}
+Since $3$ is a square modulo $p$ and $-p\equiv1\pmod3$, Section~3 with
+$(d,n)=(p,3)$ gives a rational point. Clear denominators and divide by the
+common factor to get a primitive vector $b=(b_1,b_2,b_3)$ on
+$F(X)=X_1^2+pX_2^2-3X_3^2=0$. Let $B$ be the associated symmetric form,
+so $B(X,X)=F(X)$.
+
+For each prime power $q^\alpha$ exactly dividing $M$ choose
+$Z\equiv(\pm2,1,1)\pmod{q^\alpha}$ with $q\nmid B(b,Z)$.
+If both signs failed, then modulo $q$ we would have
+$b_1=0$ and $b_2=-3b_3$. The equation gives $12b_3^2=0$ there.
+For $q\ne3$ this contradicts primitivity. At $3$, divisibility of $b_1,b_2$
+by $3$ implies $9\mid3b_3^2$, again impossible.
+
+Modulo $32$ take $Z\equiv(0,\pm1,1)$ with $4\nmid B(b,Z)$.
+Indeed $b_2,b_3$ cannot both be even, and if both signs failed then
+$4\mid2pb_2$ and $4\mid6b_3$. Take these residues simultaneously by the
+Chinese remainder theorem, with $Z_3=1$ exactly. We have $32M\mid F(Z)$
+by \eqref{eq:firstprime}. Form
+\begin{equation}\label{eq:reflect}
+ b'=F(Z)b-2B(b,Z)Z .
+\end{equation}
+Expansion gives $F(b')=F(Z)^2 F(b)=0$, even if $F(Z)=0$.
+Its third coordinate is prime to $M$ and has $2$-adic valuation at most
+two, since modulo $32$ it is $-2B(b,Z)$. The first is a multiple of $32$.
+Further $(b'_1)^2\equiv4(b'_3)^2\pmod M$.
+
+Divide by the common divisor of the coordinates. This removes every factor
+of $2$ in $b'_3$, because both $b'_1$ and $b'_2$ are divisible by
+$2^{v_2(b'_3)}$ in \eqref{eq:reflect}. At most two factors of $2$
+are lost in the first coordinate, and the divisor is a unit modulo $M$.
+This proves \eqref{eq:prim2}. A prime dividing $u,w$ would have its
+square dividing $pv^2$, so would divide $v$ as well.
+Finally $v$ is odd by \eqref{eq:prim}, and $u\ne0$ follows already from
+\eqref{eq:prim2} modulo $3$.
+\end{proof}
+
+\noindent Put $r=u/4$, an even integer. We will use $\gcd(r,w)=1$.
+Also $p\nmid w$, since otherwise $p\mid u$ by \eqref{eq:prim}.
+\mapnote{\lean{PrimitiveConic.lean} and \lean{ConicResidues.lean}. The simultaneous
+choice of signs at odd primes is implemented by an idempotent power modulo $M$.}
+
+\parthead{5}{Two binary norms and a square completion}
+Put $z=u/w$, $a=p(v/w)^2$, $h=a-t$ and $\delta=1+5a$. Thus
+$a+z^2=3$. We have $h\ne0$, since $pv^2$ is odd and $tw^2$ is even.
+In the variables $S,R$ introduce
+\begin{align*}
+ C&=N(-(a+t)S,\ R-2zS),\\
+ B_1&=N(-zhS,\ zR-6S),\\
+ A&=3C-B_1,\qquad L=C+5A .
+\end{align*}
+For $(S,R)\ne(0,0)$ both $C$ and $B_1$ are positive since $zh\ne0$.
+The two norm expressions have been chosen so that a subtraction and a
+square completion give
+\begin{align}
+ A &= a N(hS,R),\label{eq:A}\\
+ t\delta L &= \bigl(t(\delta R-2zS)\bigr)^2
+                  +t(\delta^2 h^2+64at)S^2. \label{eq:L}
+\end{align}
+For example, $C=N(hS,R)+12tS^2-4tzRS$ by $a+z^2=3$.
+Subtraction cancels the mixed term in $A$. In \eqref{eq:L} the remaining
+coefficient uses $12\delta-4z^2=64a$.
+
+\role{The arithmetic task.}By \eqref{eq:A}, $A\in p\N$. To force
+$L\in p\N$ as well, put
+\begin{align}
+ E &= w^2-5r^2,\qquad H=pv^2-tw^2,\qquad c=pE,\nonumber\\
+ D &= t E^2 H^2+p m^2 v^2 w^6. \label{eq:D}
+\end{align}
+We have $16E=w^2+5pv^2=\delta w^2$ and $H=hw^2$, hence
+\begin{equation}\label{eq:Dscale}
+ D=t(\delta^2h^2+64at)(w^4/16)^2.
+\end{equation}
+
+\begin{lemma}\label{lem:local}
+The integers $c,D$ are positive and odd, $c\equiv3\pmod4$, and $m\mid D$.
+Moreover $c$ is a square unit modulo $m$, and $-D$ is a square unit modulo $c$.
+\end{lemma}
+\begin{proof}
+We have $E>0$ from $16E=w^2+5pv^2$ and $E\equiv1\pmod4$ since $r$ is even.
+The first assertions follow from \eqref{eq:D} and \eqref{eq:firstprime}.
+Modulo $M$, $4r^2\equiv w^2$ gives $4E\equiv-w^2$ and
+$4c\equiv w^2$. This gives the first square unit.
+
+The factors $p,E$ are coprime by the identity for $16E$ and $p\nmid w$.
+Modulo $E$, $pv^2=3w^2-16r^2\equiv-r^2$, so
+\[
+ -D\equiv(mrw^3)^2\pmod E .
+\]
+This is a unit. Indeed $\gcd(m,E)=1$ by the preceding paragraph,
+$\gcd(r,w)=1$, and $5\nmid w$ since $5\mid M$. Finally, modulo $p$,
+$H\equiv-tw^2$ is a unit and $-D\equiv(-t)E^2 H^2$ is a square unit by
+Section~3. Combine the two roots by the Chinese remainder theorem.
+\end{proof}
+\mapnote{\lean{DiagonalCoefficients.lean} and \lean{ReflectedNorms.lean}.}
+
+\parthead{6}{One more prime solves both equations}
+\begin{lemma}\label{lem:pair}
+For the $D,c$ in \eqref{eq:D} there is a prime $\ell$ and there are
+$U,V,P,Q\in\Q$ such that
+\begin{equation}\label{eq:conics}
+ U^2+DV^2=c\ell,\qquad P^2+tQ^2=\ell .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Apply Dirichlet's theorem a second time. Choose $\ell>c+D+t$ with
+\begin{equation}\label{eq:secondprime}
+ \ell\equiv c\pmod D,\qquad
+ \ell\equiv
+ \begin{cases}
+  3\pmod8 &\text{if }m\equiv1\pmod4,\\
+  7\pmod8 &\text{if }m\equiv3\pmod4.
+ \end{cases}
+\end{equation}
+This is a reduced class modulo $8D$ by Lemma~\ref{lem:local}.
+Since $\ell\equiv c\pmod{4D}$ and $D$ is odd, quadratic reciprocity gives
+\[
+   \js{-D}{\ell}=\js{-D}{c}=1.
+\]
+At $c$ we know an actual square root of $-D$ from Lemma~\ref{lem:local}.
+At the prime $\ell$ the symbol gives one. Thus $-D$ is square modulo
+$c\ell$, while $c\ell\equiv c^2\pmod D$ is a square unit.
+Use Section~3 with $(d,n)=(D,c\ell)$ to get the first equation.
+
+Next $\ell\equiv c\pmod m$ is a square unit modulo $m$, hence also modulo
+$t=2m$ as $\ell$ is odd. Using $\ell\equiv3\pmod4$ gives
+\[
+  \js{-t}{\ell}
+  =\js{-2}{\ell}(-1)^{(m-1)/2}\js{\ell}{m}=1.
+\]
+Indeed $\js{-2}{\ell}$ equals $1$ in the first case of
+\eqref{eq:secondprime} and $-1$ in the second. Section~3 with
+$(d,n)=(t,\ell)$ proves the other equation.
+\end{proof}
+
+\role{The pentagon.}Set
+\[
+ S=\frac{w^4V}{16},\qquad R=\frac{U/t+2zS}{\delta}.
+\]
+These are not both zero, since $c\ell>0$. By \eqref{eq:L},
+\eqref{eq:Dscale} and \eqref{eq:conics} we get
+\[
+  t\delta L=U^2+DV^2=c\ell,\qquad
+  L=\frac{p\ell w^2}{16t}\in p\N .
+\]
+Here $\ell\in\N$ by the second equation in \eqref{eq:conics} and
+$t\in\N$. Thus \eqref{eq:pattern} holds, since $3C-A=B_1$.
+Equations \eqref{eq:deficits} and Lemma~\ref{lem:projection} prove
+the first assertion of Theorem~\ref{thm:main}.
+
+\role{What the construction uses.}The prime $p$ supplies the rational frame
+and the starting conic. The prime $\ell$ simultaneously solves the two
+remaining conics because their residue conditions can be imposed on one
+arithmetic progression. No simultaneous primality assumption is needed.
+\mapnote{\lean{TwoConics.lean}, \lean{ReflectedNorms.lean} and \lean{RationalPentagonTheorem.lean}.}
+
+\parthead{7}{Triangles, parity and square classes}
+We include the remaining cases to make the classification self-contained
+apart from classical theorems. For earlier results see
+\cite{Noble,JN,BJN}, in particular Noble's triangle criterion
+\cite[Theorem~6]{Noble} and the coloring results surveyed in \cite{JN}.
+
+\role{The triangle obstruction.}Suppose $t=2m$ as before. In a triangle
+translated to $0,b,c$, one has $b\cdot c=t/2$. Consequently
+$n=(2/t)(b\times c)$ satisfies $|n|^2=3$. The reflection with normal
+$n-(1,1,1)$ sends $n$ to $(1,1,1)$ and is rational. Use the identity
+if the normal is zero. It sends $b$ into the plane of coordinate sum zero.
+Thus
+\begin{equation}\label{eq:eisen}
+  m=X^2+XY+Y^2\qquad (X,Y\in\Q).
+\end{equation}
+Let $q\equiv2\pmod3$ be an odd prime. Modulo $q$, vanishing of the right
+side implies $X^3=Y^3$, hence $X=Y$ since $3\nmid q-1$, and then
+$X=Y=0$. After clearing denominators and removing the common $q$-power
+of the two integer coordinates, the remaining norm is a unit. Thus $v_q(m)$
+is even. This rules out triangles for $t\in\T$. Every chord of a
+five-cycle gives a triangle, completing Theorem~\ref{thm:main}.
+
+\role{The converse.}If $t\notin\T$, the primes $q\equiv2\pmod3$ in $m$
+have even exponent. The integer $m$ is represented over $\Q$ by $X^2+3Y^2$.
+Indeed this form is multiplicative, and represents squares and $3$.
+For a prime $q\equiv1\pmod3$, a nontrivial cube root $\omega$ in $\F_q$
+gives $(2\omega+1)^2=-3$. Apply Section~3 with $(d,n)=(3,q)$.
+Now $(X+Y,-X+Y,-2Y)$ has squared length $t$. Its cyclic permutations,
+including itself, add to zero, giving the three edge vectors of a triangle.
+
+\role{The odd case.}For an integral squared length the coordinates of an
+edge vector have odd denominators. Otherwise write the vector with least
+positive common denominator $d$ even. Its three squared numerators sum
+to $td^2\equiv0\pmod4$, forcing all three numerators even. For odd $t$,
+each edge vector therefore has coordinate sum $1$ modulo $2$, reducing
+rationals with odd denominator in $\F_2$. The sum around an odd walk
+cannot vanish. Also three integer squares cannot sum to $7\bmod8$.
+An odd square denominator is $1\bmod8$, so there are no edges if
+$t\equiv7\pmod8$. For other odd $t$, an edge exists by the three-square theorem.
+
+\role{Scaling.}For $t\in\Q_{>0}$ take $s$ to be the product of those primes
+whose valuations in $t$ are odd, including negative odd valuations.
+Then $t=a^2s$ for a unique positive rational $a$ and squarefree positive
+integer $s$. Multiplication by $a$ gives $\G_s\simeq\G_t$. This proves
+the odd-girth column of Theorem~\ref{thm:table}.
+\mapnote{\lean{TriangleObstruction.lean}, \lean{RemainingCases.lean} and
+\lean{RationalClassification.lean}.}
+
+\parthead{8}{Induced cycles}
+Let $K$ be an ordered field and use the squared norm $|x|^2=\sum x_i^2$ on
+$K^d$. Fix a realized squared distance $t>0$. We record the construction
+over $K$ because a generic real rotation need not preserve rational points.
+For Cartesian products of unit distance graphs see Horvat and Pisanski
+\cite{HP}.
+
+\role{Avoiding extra edges.}For $v\ne0$ write
+$\rho_v(u)=u-2(v\cdot u)v/|v|^2$. If $A,B$ are finite induced point sets in
+dimension $d\ge2$, consider
+\[
+  (a,b)\longmapsto a+\rho_v(b).
+\]
+When one coordinate agrees, distances in the other are preserved. For nonzero
+differences $d_1,d_2$ in $A,B$, we must avoid $|d_1+\rho_v(d_2)|^2=k$
+for $k\in\{0,t\}$. After clearing denominators this is the vanishing of
+\begin{equation}\label{eq:avoid}
+ (|d_1+d_2|^2-k)|v|^2-4(d_1\cdot v)(d_2\cdot v).
+\end{equation}
+This polynomial is nonzero. If the first coefficient is nonzero, evaluate
+at any nonzero $v\perp d_1$. Otherwise it is a product of nonzero linear
+forms times $-4$. The same argument works on a linear subspace of
+dimension at least two if neither functional vanishes identically there.
+Finitely many such polynomials can be avoided simultaneously over the infinite
+field $K$, by taking their product and including $|v|^2$. This gives an
+induced copy of the Cartesian product.
+
+Two edges now give an induced four-cycle. For an induced $n$-cycle,
+$n\ge4$, take its product with an edge. Use vertices $0,1,2$ in the
+first layer and $2,3,\ldots,n-1,0$ in the second, in that order. The
+only edges between layers in this set correspond to $2$ and $0$, and
+neither arc has a chord. Thus $n+2$ occurs.
+
+\role{Opening a triangle.}For $d\ge3$, let $a+b+c=0$ be triangle steps,
+each of squared length $t$. Choose $u=\rho_w(a)$ outside the span of $a,c$
+so that none of
+\[
+  |a+u|^2,\quad |-b+u|^2,\quad |-c+u|^2
+\]
+is $0$ or $t$. Use \eqref{eq:avoid}, also requiring $(n\cdot w)(a\cdot w)\ne0$
+for some fixed nonzero $n\perp a,c$. Set $p_0=a+u$. The vectors $a,c,c-u$
+are all off the line $Kp_0$. For $c-u$, a relation $c-u=\lambda(a+u)$
+would force $\lambda=-1$ and $c=-a$. Hence we may take $v\in p_0^\perp$
+avoiding $0,t$ for both $|c+\rho_v(a)|^2$ and $|c-u+\rho_v(a)|^2$.
+As $\rho_v$ fixes $p_0$, the five points
+\[
+  0,\qquad \rho_v(a),\qquad p_0,\qquad u-c,\qquad -c
+\]
+have the prescribed edges. The five avoided quantities are precisely the
+squared diagonals. Thus a triangle supplies an induced pentagon as well.
+With Section~7 and the extension by two this proves Theorem~\ref{thm:table}.
+\mapnote{\lean{InducedCycles.lean} (in particular \lean{pentagon_of_triangle} and
+\lean{boxProd_isIndContained}).}
+
+\parthead{9}{A witness and the formal statements}
+\role{A small test of the distinction.}For $t=22$ the following points,
+listed in cycle order, were obtained by a separate finite search.
+They illustrate the symmetry of \eqref{eq:vertices} without large primes.
+\begin{center}
+\renewcommand{\arraystretch}{1.13}
+\begin{tabular}{@{}lrrrcr@{}}
+\toprule
+Point & \multicolumn{3}{c}{Coordinates of $33P_i$} & \hspace{9mm}& $P_i\cdot P_4/22$\\
+\midrule
+$P_0$& 0&0&0&&$0$\\
+$P_1$&143&$-22$&$-55$&&$5/66$\\
+$P_2$&165&121&$-110$&&$1/2$\\
+$P_3$&199&62&29&&$61/66$\\
+$P_4$&66&99&99&&$1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent Each difference of consecutive integer rows, including the last
+and first, has squared length $22\cdot33^2$. The heights give both symmetry
+conditions. Write $C_3(b)$ for the least odd number of integer vectors of
+squared length $b$ with zero sum, when such a list exists.
+Brouwer, Joe and Noble already observed
+$C_3(9t)=5$ throughout their exceptional list of sixteen values
+\cite[Theorem~3 and p.~14]{BJN}. The point here is the uniform proof for all $m$.
+Multiplying the displayed example by $33$ changes its squared length, so it
+does not give a five-cycle at squared length $22$ on the integer lattice.
+
+\role{Formalization.}The repository uses Lean 4.33.1 with Mathlib pinned to\\
+\lean{0df444a360eaa60ab8c11dca51a86af692955474}.\par\noindent
+Within the namespace \lean{RationalPentagons}, the primary declarations are
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \lean{symmetric_twice_odd} and \lean{brouwer_joe_noble} for Theorem~A,
+\item \lean{rational_odd_girth} and \lean{rational_induced_lengths} for Theorem~B,
+\item \lean{metric_pentagon} and \lean{metric_spectrum} for statements using
+real Euclidean distance on rational triples.
+\end{itemize}
+An earlier route via four simultaneous prime values is included separately
+as a conditional argument. None of the six statements above has that premise.
+The formal proofs use classical mathematics and require no additional
+axioms beyond Lean's \lean{propext}, \lean{Classical.choice} and
+\lean{Quot.sound}. The checks address the formal statements. The translation
+between those statements and the source questions is open to review.
+
+\role{Contributions.}Jonathan Radeck initiated and owns the research project,
+set the objectives and requested independent checks. GPT-6.3 Astra developed
+the explicit two-prime argument, formalized its arithmetic and geometry,
+integrated the results and prepared this manuscript. Claude Opus 5.6
+proposed an earlier reflection approach, formalized the conic lemma, the
+other distance classes and the induced-cycle results, and checked the
+construction. Additional AI review simplified the frame and the proof of
+distinctness. This is a research preprint with no claim of priority or
+external peer review.
+\mapnote{The repository contains the verification script, theorem-by-theorem
+dependency log and a table of sixteen exact rational examples.}
+
+\parthead{10}{Verification guide and sources}
+\role{Reproducing the proof.}Run the following commands at the root of
+the source package with Elan, Git and Python~3 available. The Mathlib cache
+is optional. Verification re-elaborates the local modules in dependency
+order, replays the resulting proof terms using Lean's checker and inspects
+the axiom reports for explicitly named declarations.
+\begin{quote}\ttfamily\small
+lake exe cache get\\
+lake build\\
+lake env python3 Verification/verify.py
+\end{quote}
+\noindent To inspect the exact types independently, use the following file
+with \lean{lake env lean} and compare the squarefree-part definition with
+the one on page~2 of \cite{BJN}.
+\begin{quote}\ttfamily\small
+import EuclideanSpectrum\\
+open RationalPentagons\\
+\#print InT\\
+\#print SymmetricFive\\
+\#check metric\_pentagon\\
+\#check rational\_odd\_girth\\
+\#check metric\_spectrum\\
+\#print axioms brouwer\_joe\_noble\\
+\#print axioms metric\_spectrum
+\end{quote}
+\noindent The exact witness computation uses only Python's standard library
+and is independent of the existence argument. Run
+\lean{python3 Examples/pentagons.py} with Python~3.10 or later.
+\medskip
+\renewcommand{\refname}{\color{blue}\sffamily\large References}
+\begin{thebibliography}{BJN}
+\small
+\bibitem[BJN]{BJN} G.~A. Brouwer, J.~Joe and M.~Noble.
+\emph{Odd vector cycles in $\Z^m$}. Integers \textbf{24A} (2024), A5.
+\href{https://doi.org/10.5281/zenodo.11352659}{doi:10.5281/zenodo.11352659}.
+See also the \href{https://math.colgate.edu/~integers/a5Proc23/a5Proc23.pdf}{journal version}.
+\bibitem[HP]{HP} B.~Horvat and T.~Pisanski. \emph{Products of unit distance graphs}.
+Discrete Mathematics \textbf{310} (2010), 1783--1792.
+\href{https://doi.org/10.1016/j.disc.2009.11.035}{doi:10.1016/j.disc.2009.11.035}.
+\bibitem[JN]{JN} J.~Joe and M.~Noble.
+\emph{A triangle-free, 4-chromatic $\Q^3$ Euclidean distance graph scavenger hunt!}
+\href{https://arxiv.org/abs/2303.09513}{arXiv:2303.09513} (2023).
+Questions~2 and~3 on pp.~6 and~10.
+\bibitem[N]{Noble} M.~Noble. \emph{Isosceles triangles in $\Q^3$}.
+\href{https://math.colgate.edu/~integers/s9/s9.pdf}{Integers \textbf{18} (2018), A9}.
+See Theorem~6.
+\end{thebibliography}
+\mapnote{Research project of Jonathan Radeck, GitHub
+\href{https://github.com/JonRad2001}{@JonRad2001}. The bibliographic DOI above
+identifies the original article by Brouwer, Joe and Noble.}
+\end{document}

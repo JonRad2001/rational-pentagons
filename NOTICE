@@ -1,8 +1,7 @@
-Odd cycles in arithmetic distance graphs
+Symmetric pentagons and induced cycles in rational three-space
 Project initiated and owned by Jonathan Radeck (@JonRad2001), 2026.
 
-Lean development by Claude Opus 5.6 (EinheitsabstandRaum and ShortCycles)
-and GPT-6.3 Astra (rational distances and independent verification).
-These are AI-assisted mathematical research materials.
-The repository is based on Lean 4 and Mathlib. Existing theorems in the
-literature are credited separately in the accompanying material.
+This work was prepared with GPT-6.3 Astra and Claude Opus 5.6.
+See CONTRIBUTIONS.md and Sources.md for the division of work and prior results.
+The formalization uses Lean 4 and Mathlib. Original works credited in the
+references remain subject to their own terms.

@@ -1,0 +1,43 @@
+def RationalPentagons.InT : ℕ → Prop :=
+fun t => t % 4 = 2 ∧ ∃ p, Nat.Prime p ∧ Odd p ∧ p % 3 = 2 ∧ Odd (padicValNat p t)
+def RationalPentagons.SymmetricFive : ℕ → Prop :=
+fun t =>
+  ∃ P,
+    Function.Injective P ∧
+      (∀ (i : Fin 5), (graph t).Adj (P i) (P (i + 1))) ∧
+        RationalPentagons.sq (P 2 - P 0) = RationalPentagons.sq (P 2 - P 4) ∧
+          RationalPentagons.sq ((1 / 2) • (P 1 + P 3) - P 0) = RationalPentagons.sq ((1 / 2) • (P 1 + P 3) - P 4)
+RationalPentagons.metric_pentagon {t a s : ℕ} (ht : t % 4 = 2) (ha : a ^ 2 * s = t) (hs : Squarefree s)
+  (hf : ∃ p, Nat.Prime p ∧ Odd p ∧ p % 3 = 2 ∧ p ∣ s) :
+  (¬∃ A B C,
+        dist (realPoint A) (realPoint B) = √↑t ∧
+          dist (realPoint B) (realPoint C) = √↑t ∧ dist (realPoint C) (realPoint A) = √↑t) ∧
+    ∃ P,
+      Function.Injective P ∧
+        (∀ (i : Fin 5), dist (realPoint (P i)) (realPoint (P (i + 1))) = √↑t) ∧
+          dist (realPoint (P 2)) (realPoint (P 0)) = dist (realPoint (P 2)) (realPoint (P 4)) ∧
+            have M := (1 / 2) • (P 1 + P 3);
+            dist (realPoint M) (realPoint (P 0)) = dist (realPoint M) (realPoint (P 4))
+RationalPentagons.rational_odd_girth {t : ℚ} (ht : 0 < t) :
+  UnitDistanceSpace.oddGirth (InducedCycles.distanceGraph ℚ 3 t) =
+    if Even (padicValRat 2 t) then ⊤ else if OddInert t then 5 else 3
+RationalPentagons.metric_spectrum {t : ℚ} (ht : 0 < t) (n : ℕ) :
+  (3 ≤ n ∧
+      ∃ P,
+        Function.Injective P ∧
+          ∀ (i j : Fin n), dist (realPoint (P i)) (realPoint (P j)) = √↑t ↔ (↑i + 1) % n = ↑j ∨ (↑j + 1) % n = ↑i) ↔
+    if SevenClass t then False
+    else if Even (padicValRat 2 t) then 4 ≤ n ∧ Even n else if OddInert t then 4 ≤ n else 3 ≤ n
+'RationalPentagons.brouwer_joe_noble' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.metric_spectrum' depends on axioms: [propext, Classical.choice, Quot.sound]
+RationalPentagons.symmetric_twice_odd {m : ℕ} (hm : Odd m) : SymmetricFive (2 * m)
+RationalPentagons.squarefree_part {t a s : ℕ} (ht : t % 4 = 2) (ha : a ^ 2 * s = t) (hs : Squarefree s) :
+  InT t ↔ ∃ p, Nat.Prime p ∧ Odd p ∧ p % 3 = 2 ∧ p ∣ s
+RationalPentagons.rational_induced_lengths {t : ℚ} (ht : 0 < t) (n : ℕ) :
+  InducedCycles.HasInducedCycle (InducedCycles.distanceGraph ℚ 3 t) n ↔
+    if SevenClass t then False
+    else if Even (padicValRat 2 t) then 4 ≤ n ∧ Even n else if OddInert t then 4 ≤ n else 3 ≤ n
+'RationalPentagons.symmetric_twice_odd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.rational_odd_girth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.rational_induced_lengths' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.metric_pentagon' depends on axioms: [propext, Classical.choice, Quot.sound]

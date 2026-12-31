@@ -1,0 +1,68 @@
+# Symmetric pentagons and induced cycles in rational three-space
+
+[Mathematical preprint](Paper/Pentagons.pdf) · [Lean statements](EuclideanSpectrum.lean) · [Verification log](Verification/Replay.txt) · [Exact examples](Examples/pentagons.tsv)
+
+For every positive odd integer $m$, five distinct points of $\mathbb Q^3$ can be placed in a symmetric cycle with all five edge lengths equal to $\sqrt{2m}$. The construction uses two primes in arithmetic progressions and rational conics.
+
+This gives a proof of **Conjecture 2** of [Brouwer, Joe and Noble, *Odd vector cycles in ℤᵐ*, p. 14](https://math.colgate.edu/~integers/a5Proc23/a5Proc23.pdf#page=14). It also answers [Questions 2 and 3 of Joe and Noble](https://arxiv.org/pdf/2303.09513#page=10). We welcome scrutiny of the correspondence with the source questions. The proofs were checked locally with Lean 4. We make no priority or peer-review claim.
+
+## What the proof says
+
+Call the graph on rational triples with edges at distance $\sqrt t$ the distance graph of $t$. An induced cycle has distinct vertices and edges exactly between cyclic neighbors. Its length is the number of vertices. The **odd girth** is the smallest odd cycle length, with infinity allowed.
+
+For any positive rational squared distance $t$, write $t=a^2s$ with $a$ a positive rational and $s$ a squarefree positive integer. Call an odd prime bad here if it is $2$ modulo $3$.
+
+| Squarefree part $s$ | Odd girth | All possible induced cycle lengths |
+| --- | --- | --- |
+| $7$ modulo $8$ | ∞ | None. The graph has no edges. |
+| Other odd $s$ | ∞ | Even integers from 4 on |
+| Even $s$ divisible by a bad prime | 5 | All integers from 4 on |
+| Other even $s$ | 3 | All integers from 3 on |
+
+For example, the following integer triples divided by **33** give a symmetric induced pentagon at distance $\sqrt{22}$.
+
+```text
+(0,0,0)   (143,-22,-55)   (165,121,-110)   (199,62,29)   (66,99,99)
+```
+
+The integral problem at the original distance is different. Clearing denominators scales every edge. This work does not settle the integer-lattice conjecture in the same paper, or determine the chromatic number in the triangle-free case.
+
+## Finding the exact statements
+
+All six primary theorems are in the namespace `RationalPentagons`.
+
+| Declaration | Scope |
+| --- | --- |
+| [`symmetric_twice_odd`](RationalPentagonTheorem.lean) | An injective symmetric five-cycle for every $2m$ with $m$ odd |
+| [`brouwer_joe_noble`](RationalPentagonTheorem.lean) | Odd girth exactly 5 throughout the authors' set T, including nonsquarefree inputs |
+| [`rational_odd_girth`](RationalPentagonTheorem.lean) | The middle column for every positive rational $t$ |
+| [`rational_induced_lengths`](RationalPentagonTheorem.lean) | The last column for every positive rational $t$ |
+| [`metric_pentagon`](EuclideanSpectrum.lean) | The squarefree-part predicate, triangle obstruction and both symmetry equations in the ordinary Euclidean metric |
+| [`metric_spectrum`](EuclideanSpectrum.lean) | An equivalence with a direct coordinate statement using Euclidean distance and cyclic indices |
+
+The two-prime proof runs from [RationalFrames](RationalFrames.lean) through [PrimitiveConic](PrimitiveConic.lean), [ConicResidues](ConicResidues.lean), [DiagonalCoefficients](DiagonalCoefficients.lean), [TwoConics](TwoConics.lean) and [ReflectedNorms](ReflectedNorms.lean). It allows repeated prime factors in the moduli. Sorting the projection coefficients proves injectivity even if the first coefficient is negative.
+
+The other steps are the [triangle obstruction](TriangleObstruction.lean), [remaining distance classes](RemainingCases.lean), [scaling and classification](RationalClassification.lean) and [induced Cartesian products, cubes and cycles](InducedCycles.lean). The alternative route in [PrimePatterns](PrimePatterns.lean) takes a theorem on four simultaneous prime values as an explicit premise. Neither that module nor [FourForms](FourForms.lean) is imported by the main result.
+
+## Reproduce the checks
+
+Install Elan, Git and Python 3.10 or later. Use an ordinary checkout of this repository with the pinned manifest. Mathlib uses substantial disk space. The cache command avoids building Mathlib from source.
+
+```sh
+lake exe cache get
+lake build
+lake env python3 Verification/verify.py
+lake env lean Verification/Statements.lean
+python3 Examples/pentagons.py
+python3 Examples/quartics.py
+```
+
+On Windows use `python` if that is the Python executable. [The verification script](Verification/verify.py) needs only the Python standard library. It compiles each of the 21 modules again, replays proof terms with `leanchecker` and audits 528 explicitly named declarations, including 460 theorems and lemmas. The allowed axioms are `propext`, `Classical.choice` and `Quot.sound`. The output contains each Lean file's SHA-256 digest. Generated auxiliaries are outside the source census. Kernel replay is local and uses Lean's own checker.
+
+The preprint can be rebuilt with `python3 Paper/build.py` using pdfLaTeX with the listed packages, ReportLab and pypdf. It includes a worked rational example, a short proof of the conic criterion and a map from the argument to the Lean files.
+
+## Attribution and scope
+
+[Jonathan Radeck](https://github.com/JonRad2001) initiated and owns this research project. GPT-6.3 Astra and Claude Opus 5.6 carried out the mathematical development, Lean implementation and cross-checks. [Contributions](CONTRIBUTIONS.md) distinguishes the roles. The [research log](Research-log.md) includes the earlier conditional approaches. The [background note](Background.md) covers the related unit-distance problem over number fields, the limits of those results and the corrected tests. See [source records](Sources.md) for prior results and document hashes.
+
+Code and accompanying material in this repository are provided under [Apache-2.0](LICENSE). Third-party works and dependencies retain their own licenses.

@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "Please cite this project and the exact reviewed version. Jonathan Radeck is the project initiator and owner. See CONTRIBUTIONS.md for AI contributions."
+type: software
+title: "Symmetric pentagons and induced cycles in rational three-space"
+authors:
+  - family-names: Radeck
+    given-names: Jonathan
+    website: "https://github.com/JonRad2001"
+repository-code: "https://github.com/JonRad2001/rational-pentagons"
+license: Apache-2.0
+abstract: "A Lean 4 construction of symmetric five-cycles at every positive twice-odd integral squared distance and a classification of odd girth and induced cycle lengths for all positive rational squared distances in rational three-space. AI-assisted research with GPT-6.3 Astra and Claude Opus 5.6."
+keywords:
+  - distance graphs
+  - rational points
+  - odd girth
+  - induced cycles
+  - Lean 4

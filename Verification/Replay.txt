@@ -194,7 +194,7 @@ leanchecker PASS
 'UnitDistanceSpace.two_squares_descent' depends on axioms: [propext, Classical.choice, Quot.sound]
 'UnitDistanceSpace.two_squares_of_prime' depends on axioms: [propext, Classical.choice, Quot.sound]
 PASS 119 declarations, 108 theorems or lemmas
-ProjectionConics.lean 1e9727513041b9ee427d210b71b410831cb8d4c5656b4260ff3ea80186f9083d
+ProjectionConics.lean 299d2f95ace3d53642b235995b36600bfd47a7b77f5eaddbf56d5c314cea7c24
 Lean PASS
 leanchecker PASS
 'RationalPentagons.Axis' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -217,43 +217,10 @@ leanchecker PASS
 'RationalPentagons.perpendicular' depends on axioms: [propext, Classical.choice, Quot.sound]
 'RationalPentagons.projection_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
 'RationalPentagons.projections_of_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
-'RationalPentagons.sq' depends on axioms: [propext, Classical.choice, Quot.sound]
-PASS 21 declarations, 12 theorems or lemmas
-FourForms.lean db4f1feca8ec670cb3af7c33cd18ad1155ba38e5bb4e98964c66744546f7e8ff
-Lean PASS
-leanchecker PASS
-'RationalPentagons.Pattern' depends on axioms: [propext]
-'RationalPentagons.four_tags' depends on axioms: [propext, Classical.choice, Quot.sound]
-'RationalPentagons.inverse_residues' depends on axioms: [propext, Classical.choice, Quot.sound]
-'RationalPentagons.odd_mod_double' depends on axioms: [propext, Classical.choice, Quot.sound]
-'RationalPentagons.of_pattern' depends on axioms: [propext, Classical.choice, Quot.sound]
-'RationalPentagons.positive_projections' depends on axioms: [propext, Classical.choice, Quot.sound]
 'RationalPentagons.small_jacobi' depends on axioms: [propext, Classical.choice, Quot.sound]
-'RationalPentagons.split_of_tag' depends on axioms: [propext, Classical.choice, Quot.sound]
-'RationalPentagons.split_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
-'RationalPentagons.splitting' depends on axioms: [propext, Classical.choice, Quot.sound]
-'RationalPentagons.tag' depends on axioms: [propext, Classical.choice, Quot.sound]
-'RationalPentagons.tag_mod' depends on axioms: [propext, Classical.choice, Quot.sound]
-PASS 12 declarations, 10 theorems or lemmas
-PrimePatterns.lean beeaaf8b61adf85ca32cc03df41705dd3c2d327c0c3d3497b1cb52d93623d90a
-Lean PASS
-leanchecker PASS
-'RationalPentagons.Form' does not depend on any axioms
-'RationalPentagons.Form.atPoint' does not depend on any axioms
-'RationalPentagons.FourPrimeForms' depends on axioms: [propext]
-'RationalPentagons.admissible' depends on axioms: [propext, Classical.choice, Quot.sound]
-'RationalPentagons.admissible_at_divisor' depends on axioms: [propext, Classical.choice, Quot.sound]
-'RationalPentagons.admissible_at_two' depends on axioms: [propext, Classical.choice, Quot.sound]
-'RationalPentagons.admissible_elsewhere' depends on axioms: [propext, Classical.choice, Quot.sound]
-'RationalPentagons.forms' depends on axioms: [propext]
-'RationalPentagons.independent_forms' depends on axioms: [propext, Classical.choice, Quot.sound]
-'RationalPentagons.pattern_of_prime_forms' depends on axioms: [propext, Classical.choice, Quot.sound]
-'RationalPentagons.positive_forms' depends on axioms: [propext, Classical.choice, Quot.sound]
-'RationalPentagons.positive_projections_of_prime_forms' depends on axioms: [propext, Classical.choice, Quot.sound]
-'RationalPentagons.residues' depends on axioms: [propext, Classical.choice, Quot.sound]
-'RationalPentagons.small_crt' depends on axioms: [propext, Classical.choice, Quot.sound]
-PASS 14 declarations, 10 theorems or lemmas
-SymmetricPentagons.lean d522156be7b452c97a5fd4abf19365e8f1c0e23a01269d64ddf28c233bd719c5
+'RationalPentagons.sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS 22 declarations, 13 theorems or lemmas
+SymmetricPentagons.lean e2b1ef48f45a46d467aabcf08661b47cd7a635ae2518ec1591f666edf897bf88
 Lean PASS
 leanchecker PASS
 'RationalPentagons.SymmetricFive' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -272,14 +239,12 @@ leanchecker PASS
 'RationalPentagons.sq_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
 'RationalPentagons.sq_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
 'RationalPentagons.step_lengths' depends on axioms: [propext, Classical.choice, Quot.sound]
-'RationalPentagons.symmetric_of_prime_forms' depends on axioms: [propext, Classical.choice, Quot.sound]
 'RationalPentagons.symmetric_of_projections' depends on axioms: [propext, Classical.choice, Quot.sound]
-PASS 18 declarations, 15 theorems or lemmas
-TriangleObstruction.lean b3a20bc5ffd315e4df748b60fb34d19551a98a340e0234d475f90603a18f2865
+PASS 17 declarations, 14 theorems or lemmas
+TriangleObstruction.lean f7873c8dd77873db6d6f21fbf4b0fd58e429a7adea0ec76bdf95d27b05fe83fa
 Lean PASS
 leanchecker PASS
 'RationalPentagons.InT' depends on axioms: [propext, Classical.choice, Quot.sound]
-'RationalPentagons.bjn_of_prime_forms' depends on axioms: [propext, Classical.choice, Quot.sound]
 'RationalPentagons.cross' depends on axioms: [propext, Classical.choice, Quot.sound]
 'RationalPentagons.cross_perp' depends on axioms: [propext, Classical.choice, Quot.sound]
 'RationalPentagons.cross_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -294,7 +259,7 @@ leanchecker PASS
 'RationalPentagons.square_times_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
 'RationalPentagons.triangle_free' depends on axioms: [propext, Classical.choice, Quot.sound]
 'RationalPentagons.triangle_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
-PASS 16 declarations, 14 theorems or lemmas
+PASS 15 declarations, 13 theorems or lemmas
 ExceptionalCases.lean c577ac35ea9a6415d0384061c670c268cfa45fc4785ab7761ff434e565d9ad09
 Lean PASS
 leanchecker PASS
@@ -393,13 +358,12 @@ leanchecker PASS
 'InducedCycles.two_functionals' depends on axioms: [propext, Classical.choice, Quot.sound]
 'InducedCycles.walk_of_steps' depends on axioms: [propext, Quot.sound]
 PASS 69 declarations, 60 theorems or lemmas
-InducedCyclesApplications.lean e745664ccbb547440ae8ab41ff0a1e9c2d2260a9bb3a824e39322175d68e566d
+InducedCyclesApplications.lean 681c3c2261f7cecdaaab953903c3ae926dd8a27df6b219fd703541195d500454
 Lean PASS
 leanchecker PASS
 'InducedCycles.lengths_inT' depends on axioms: [propext, Classical.choice, Quot.sound]
-'InducedCycles.lengths_of_prime_forms' depends on axioms: [propext, Classical.choice, Quot.sound]
 'InducedCycles.lengths_two' depends on axioms: [propext, Classical.choice, Quot.sound]
-PASS 3 declarations, 3 theorems or lemmas
+PASS 2 declarations, 2 theorems or lemmas
 ExceptionalSpectrum.lean d731def7b0639e22825668cd77de86cc05d717dc811f11120fef9dffdf4243ca
 Lean PASS
 leanchecker PASS
@@ -496,7 +460,7 @@ leanchecker PASS
 'RationalPentagons.transverse' depends on axioms: [propext, Classical.choice, Quot.sound]
 'RationalPentagons.value_square' depends on axioms: [propext, Classical.choice, Quot.sound]
 PASS 20 declarations, 17 theorems or lemmas
-PrimitiveConic.lean f1829cd1c2e7f53bcf990dff0d0787b451339ea364fc5a40619fe557010f4e03
+PrimitiveConic.lean ef8c640a3999c3b8486706322ee27c04f18e4351ba57941138fe085f0f026bed
 Lean PASS
 leanchecker PASS
 'RationalPentagons.BasePrime.initial' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -612,3 +576,39 @@ leanchecker PASS
 'RationalPentagons.real_edge_rat' depends on axioms: [propext, Classical.choice, Quot.sound]
 'RationalPentagons.squarefree_part' depends on axioms: [propext, Classical.choice, Quot.sound]
 PASS 7 declarations, 6 theorems or lemmas
+FourForms.lean b4803df28448d31860864e3ba648d16fc58f997c3414c307a3f457261e2e610c
+Lean PASS
+leanchecker PASS
+'RationalPentagons.Pattern' depends on axioms: [propext]
+'RationalPentagons.four_tags' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.inverse_residues' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.odd_mod_double' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.of_pattern' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.positive_projections' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.split_of_tag' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.split_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.splitting' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.tag' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.tag_mod' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS 11 declarations, 9 theorems or lemmas
+PrimePatterns.lean b2f228c1a957ba168dd24b08bc22d1dbc10fd8bf73fdd7fa23e0725533946ee3
+Lean PASS
+leanchecker PASS
+'InducedCycles.lengths_of_prime_forms' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.Form' does not depend on any axioms
+'RationalPentagons.Form.atPoint' does not depend on any axioms
+'RationalPentagons.FourPrimeForms' depends on axioms: [propext]
+'RationalPentagons.admissible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.admissible_at_divisor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.admissible_at_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.admissible_elsewhere' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.bjn_of_prime_forms' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.forms' depends on axioms: [propext]
+'RationalPentagons.independent_forms' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.pattern_of_prime_forms' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.positive_forms' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.positive_projections_of_prime_forms' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.residues' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.small_crt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.symmetric_of_prime_forms' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS 17 declarations, 13 theorems or lemmas

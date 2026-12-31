@@ -83,3 +83,4 @@ All times are UTC on 31 December 2026. A check time records local evidence. No c
 * 09:52:45. Exact Hensel inputs and the fourth quartic example verified. The rational witness search reproduced all sixteen entries of the TSV file.
 * 09:53:25. The final manuscript built twice with identical SHA-256. The updated example page was inspected.
 * 09:55:30. The short statement comparison in Verification/Statements.lean ran successfully, including all six axiom queries.
+* 10:08:18. All 21 reorganized modules passed the full sequence of source compilation, kernel replay and dependency checks. The hashes in Verification/Replay.txt are for the reorganized sources. The two optional modules were checked last, after the complete metric theorem.

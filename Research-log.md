@@ -73,3 +73,7 @@ All times are UTC on 31 December 2026. A check time records local evidence. No c
 * 09:24:10. The entire induced spectrum checked with the real metric. At 09:24:29 the editor displayed the three allowed axioms for each new principal result.
 * 09:24:33. A separate Lean process accepted `EuclideanSpectrum.lean`.
 * 09:25:43. All sixteen modules through `ConicResidues` passed the combined source, kernel and dependency checks. The new five modules are now included in the next run.
+* 09:28:42. Lake completed its 21-module build and a fresh source, kernel and dependency check began.
+* 09:37:17. A separate Claude Opus 5.6 review reported agreement with the source questions, including the squarefree-part predicate. It also checked the arithmetic on examples. The earlier working draft used one extra prime and a distinctness argument limited to the triangle-free case. The manuscript follows the final two-prime proof and orders the projections instead. The increasing heights mentioned in the earlier log apply to the first construction only.
+* 09:45:02. The ten-page manuscript was built. All pages were rendered for visual inspection.
+* 09:46:10. All 21 modules on source commit 9dae1b13342341cd08b96cc9dfe6b7c5def107c6 passed re-elaboration and kernel replay. The declared dependencies were checked for 528 named declarations, including 460 theorems and lemmas. Each of the six main statements uses only propext, Classical.choice and Quot.sound. This is a local check.

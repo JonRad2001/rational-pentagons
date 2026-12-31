@@ -530,3 +530,85 @@ leanchecker PASS
 'RationalPentagons.drop_two' depends on axioms: [propext, Classical.choice, Quot.sound]
 'RationalPentagons.reflected' depends on axioms: [propext, Classical.choice, Quot.sound]
 PASS 11 declarations, 10 theorems or lemmas
+DiagonalCoefficients.lean 5a8fa323ef5bab6a111cc8c62683068c97e0d6e655424f9d91b545907d6458fa
+Lean PASS
+leanchecker PASS
+'RationalPentagons.BasePrime.d_mod_p' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.BasePrime.unit_t' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.PairData' depends on axioms: [propext]
+'RationalPentagons.Ready.c_four' depends on axioms: [propext, Quot.sound]
+'RationalPentagons.Ready.c_mod' depends on axioms: [propext, Quot.sound]
+'RationalPentagons.Ready.d_mod_e' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.Ready.d_odd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.Ready.d_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.Ready.d_unit_e' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.Ready.d_unit_p' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.Ready.e_four' depends on axioms: [propext, Quot.sound]
+'RationalPentagons.Ready.e_mod' depends on axioms: [propext, Quot.sound]
+'RationalPentagons.Ready.e_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.Ready.e_unit_m' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.Ready.e_unit_p' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.Ready.e_unit_rw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.Ready.factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.Ready.h_unit_p' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.Ready.inv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.Ready.pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.d_multiple' depends on axioms: [propext]
+'RationalPentagons.diagC' depends on axioms: [propext]
+'RationalPentagons.diagD' depends on axioms: [propext]
+'RationalPentagons.factorE' depends on axioms: [propext]
+'RationalPentagons.factorH' depends on axioms: [propext]
+PASS 25 declarations, 20 theorems or lemmas
+TwoConics.lean 84447b15b9414437551f23f60ff1f724e100f59e0f9f9a892ea41c8ecb4e6c73
+Lean PASS
+leanchecker PASS
+'RationalPentagons.PairData.both' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.PairData.first_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.PairData.jac_c' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.PairData.root_d' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.PairData.root_t' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.PairData.split_d' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.PairData.split_t' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.nonsquare_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS 8 declarations, 8 theorems or lemmas
+ReflectedNorms.lean ef64a6d4de21d7bde0dc4ace5700477d1e2417d5deebbb6e25dd99b44d08c540
+Lean PASS
+leanchecker PASS
+'RationalPentagons.NormPair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.NormPair.deficits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.Ready.norm_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.conic_change' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.diagonal_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.firstValue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.from_target' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.normQ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.ordered_projections' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.pair_from_conics' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.reflected_difference' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.reflected_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.secondValue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.value_normQ' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS 14 declarations, 10 theorems or lemmas
+RationalPentagonTheorem.lean 6b145a083bdfb44624704605e01a7fbd374e8269763c6b0a20c849a66993960e
+Lean PASS
+leanchecker PASS
+'RationalPentagons.brouwer_joe_noble' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.distinct_ordered' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.five_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.height_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.rational_induced_lengths' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.rational_odd_girth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.symmetric_inT' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.symmetric_twice_odd' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS 8 declarations, 8 theorems or lemmas
+EuclideanSpectrum.lean c6827c157cbbcefed660306f34bf055f2938e078283dc4188d2de49c41507d1c
+Lean PASS
+leanchecker PASS
+'RationalPentagons.metric_pentagon' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.metric_spectrum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.realPoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.real_dist' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.real_edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.real_edge_rat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RationalPentagons.squarefree_part' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS 7 declarations, 6 theorems or lemmas

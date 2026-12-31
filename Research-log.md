@@ -43,3 +43,18 @@ All times are UTC on 31 December 2026. A check time records local evidence. No c
 * 08:15:40. All eight Lean modules built with Lake.
 * 08:19:27. The separate text scan halted on a comment about the prime-pattern premise. The comment was reworded, the scanner was retained and the entire run was restarted.
 * 08:29:14. All eight modules passed a fresh Lean and leanchecker run. The audit enumerated 288 declarations, including 250 theorems and lemmas. The general construction still explicitly assumes `FourPrimeForms` in Lean. The list of sixteen cases is unconditional.
+* 08:35:57. Claude Opus 5.6 completed its separate kernel check of the induced-cycle extension. The proof generalizes translation of a path to finite Cartesian products by avoiding finitely many bad reflections. The classification of induced lengths applies to realized distances in dimension at least three over any ordered field.
+* 08:38:11. The two induced-cycle modules were transferred without modification. Their SHA-256 values begin c3ff4b1d and e745664c.
+* 08:39:23. Astra connected the sixteen unconditional results with the induced-cycle theorem. A second formulation states the property directly in rational coordinates.
+* 08:40:15. The scaling isomorphism extends the result to all nonzero rational square multiples of the sixteen integers.
+* 08:40:48. Separate Lean compilation of `ExceptionalSpectrum.lean` succeeded.
+* 08:42 to 08:45. Astra derived a different proof from a specialization of the reflection suggested by Opus. A congruence choice diagonalizes the remaining system into two conic equations for a second prime. The original draft has been preserved.
+* 08:46 to 08:49. An independent Astra review confirmed the identities and local conditions and provided two further simplifications. The first prime gives the orthogonal frame directly. Ordering the two projections removes a positivity assumption.
+* 08:51:41. The first prime and the orthogonal frame were checked in the Lean editor.
+* 08:52:13. Separate compilation of `RationalFrames.lean` succeeded.
+* 08:58:11. Opus completed separate checks of the odd and triangle cases, and of a full rational classification taking the remaining odd-girth-five statement as an input.
+* 08:59:36. The editor accepted the primitive conic and the choice of direction. An idempotent power selects a sign at every odd prime power at once.
+* 09:00:20. The two classification files were transferred with identical hashes. The separate Lean compilation of `PrimitiveConic.lean` succeeded.
+* 09:03:38. The first conic now comes with the required congruences after division by common factors.
+* 09:04:34. The coefficient unit conditions checked successfully.
+* 09:04:54. Separate Lean compilation of `ConicResidues.lean` succeeded. The next combined build will include the induced-cycle and rational-classification modules.
